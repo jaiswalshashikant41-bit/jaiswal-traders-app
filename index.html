@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173b67">
+  <meta name="description" content="Jaiswal Traders paint shop">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Jaiswal Traders</title>
+</head>
+<body>
+  <header class="top">
+    <div><h1>Jaiswal Traders</h1><p>Paints • Hardware • Online Store</p></div>
+    <button id="langBtn" class="outline" type="button">हिन्दी</button>
+  </header>
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-page="customer">Customer</button>
+    <button class="tab" data-page="owner">Owner</button>
+  </nav>
+  <main>
+    <section id="customer" class="page">
+      <div class="welcome"><h2 id="welcomeTitle">Welcome to Jaiswal Traders</h2><p id="welcomeText">Browse products and send your order request.</p></div>
+      <div class="row"><input id="search" type="search" placeholder="Search products"><button id="searchBtn">Search</button></div>
+      <div id="catalogue" class="cards"></div>
+      <h3>Your cart</h3><div id="cart"></div>
+      <div class="panel">
+        <h3>Delivery and payment</h3>
+        <p>Delivery charges are confirmed by the shop. UPI prepaid is supported. Cash on delivery is available only after at least 75% advance payment.</p>
+        <label>Your name <input id="custName" placeholder="Customer name"></label>
+        <label>Mobile number <input id="custPhone" inputmode="tel" placeholder="Mobile number"></label>
+        <label>Delivery address <textarea id="custAddress" placeholder="Full delivery address"></textarea></label>
+        <button id="placeOrder" class="primary">Send order request</button>
+        <p class="hint">This starter version saves data on this device only. Online ordering across devices needs a secure cloud database and payment integration.</p>
+      </div>
+    </section>
+    <section id="owner" class="page hidden">
+      <div class="panel warning"><strong>Owner workspace</strong><p>Demo only: this screen is not password-protected yet. Do not enter confidential business or customer data until secure owner login is added.</p></div>
+      <h2>Shop management</h2>
+      <div class="stats"><div><strong id="productCount">0</strong><span>Products</span></div><div><strong id="orderCount">0</strong><span>Orders</span></div></div>
+      <div class="panel">
+        <h3>Add product</h3>
+        <label>Product name <input id="pName" placeholder="e.g. Apex Shyne"></label>
+        <label>Brand <input id="pBrand" placeholder="e.g. Asian Paints"></label>
+        <label>Price (₹) <input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></label>
+        <label>Stock quantity <input id="pStock" type="number" min="0" step="1" placeholder="0"></label>
+        <button id="addProduct" class="primary">Save product</button>
+      </div>
+      <h3>Products</h3><div id="ownerProducts"></div>
+      <h3>Order requests</h3><div id="orders"></div>
+      <button id="exportData" class="outline">Export shop data</button>
+    </section>
+  </main>
+  <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
+  <script src="app.js"></script>
+</body>
+</html>
