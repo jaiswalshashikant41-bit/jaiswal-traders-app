@@ -300,13 +300,12 @@ const sgstAmount = cgstAmount;
 const igstAmount = 0;
 
 const gstAmount = cgstAmount + sgstAmount;
+$("productSubtotal").textContent = money(subtotal);
+$("gstEstimate").textContent = money(gstAmount);
+$("deliveryEstimate").textContent = money(charge);
 
-  $("productSubtotal").textContent = money(subtotal);
-  $("gstEstimate").textContent = money(gst);
-  $("deliveryEstimate").textContent = money(charge);
-
-  $("finalEstimate").textContent =
-    money(subtotal + gst + charge);
+$("finalEstimate").textContent =
+  money(subtotal + gstAmount + charge);
 });
 $("search").addEventListener("input", render);
 
