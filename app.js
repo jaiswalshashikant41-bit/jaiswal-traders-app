@@ -194,6 +194,20 @@ $("orders").innerHTML = orders.map(o => `
     <p>Payment method: ${esc(o.payment_method || "Not selected")}</p>
 
 <p>Payment status: ${esc(o.payment_status || "Unpaid")}</p>
+<label>Actual amount received (₹)
+  <input
+    type="number"
+    min="0"
+    step="0.01"
+    value="${Number(o.amount_received || 0)}"
+    data-payment-input="${esc(o.id)}"
+  >
+</label>
+
+<button class="primary"
+  data-save-payment="${esc(o.id)}">
+  Verify and save payment
+</button>
 
 <p>Advance amount: ${money(o.advance_amount)}</p>
 
