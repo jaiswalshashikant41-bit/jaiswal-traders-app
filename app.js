@@ -409,7 +409,7 @@ $("deliveryEstimate").textContent = "₹0.00";
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
 // Customer UPI payment
-let currentPaymentAmount = 0;
+let finalOrderAmount = 0;
 
 function updatePaymentAmount() {
   const choice = document.querySelector(
@@ -418,19 +418,17 @@ function updatePaymentAmount() {
 
   if (!choice) return;
 
-  currentPaymentAmount = choice.value === "advance"
-    ? Math.ceil(currentPaymentAmount * 0.75 * 100) / 100
-    : currentPaymentAmount;
+  const amount = choice.value === "advance"
+    ? Math.ceil(finalOrderAmount * 0.75 * 100) / 100
+    : finalOrderAmount;
 
-  $("paymentAmount").textContent =
-    "₹" + currentPaymentAmount.toFixed(2);
-
+  $("paymentAmount").textContent = "₹" + amount.toFixed(2);
   $("upiQR").innerHTML = "";
 
   const upiLink =
     "upi://pay?pa=7521071852@upi" +
     "&pn=Jaiswal%20Traders" +
-    "&am=" + currentPaymentAmount.toFixed(2) +
+    "&am=" + amount.toFixed(2) +
     "&cu=INR";
 
   if (window.QRCode) {
