@@ -335,6 +335,48 @@ $("orders").addEventListener("click", async e => {
   if (!ownerLoggedIn) return;
 
   // Save delivery charge
+  // Verify and save customer payment
+const savePayment = e.target.closest("[data-save-payment]");
+
+if (savePayment) {
+  const id = savePayment.dataset.savePayment;
+
+  const input = document.querySelector(
+    `[data-payment-input="${id}"]`
+  );
+
+  const received = Number(input.value);
+  const order = orders.find(o => o.id === id);
+
+  if (!order || !Number.isFinite(received) || received < 0) {
+    alert("Enter a valid payment amount.");
+    return;
+  }
+
+  const bill = Number(order.total_amount || order.total || 0);
+
+  if (received > bill) {
+    alert("Received amount cannot exceed the final bill.");
+    return;
+  }
+
+  const paymentStatus =
+    received === 0 ? "Unpaid" :
+    received < bill ? "Partially Paid" : "Paid";
+
+  const { error } = await db.from("orders")
+    .update({
+      amount_received: received,
+      payment_status: paymentStatus
+    })
+    .eq("id", id);
+
+  if (error) return message(error);
+
+  await loadOrders();
+  alert("Verified payment amount saved successfully.");
+  return;
+}
   const saveCharge = e.target.closest("[data-save-charge]");
 
   if (saveCharge) {
