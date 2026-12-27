@@ -520,8 +520,19 @@ if (!Number.isFinite(km) || km <= 0) {
 }
 
 const deliveryCharge = km * 50;
-const total = cart.reduce((s,p)=>s+Number(p.price),0);
 
+const total = cart.reduce(
+  (s, p) => s + Number(p.price), 0
+);
+
+const gstAmount = cart.reduce(
+  (s, p) => s + (
+    Number(p.price) *
+    Number(p.gst_rate || 0) / 100
+  ), 0
+);
+
+const finalTotal = total + gstAmount + deliveryCharge;
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
