@@ -166,6 +166,7 @@ function render() {
 $("orders").innerHTML = orders.map(o => `
   <div class="order">
     <b>${esc(o.customer_name)}</b>
+    <p>Order ID: ${esc(o.id)}</p>
     (${esc(o.phone)})
     <p>${esc(o.address)}</p>
     <p>${(Array.isArray(o.items) ? o.items : [])
