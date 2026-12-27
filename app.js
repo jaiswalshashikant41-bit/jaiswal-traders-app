@@ -279,13 +279,17 @@ $("cart").addEventListener("click", e => {
 });
 
 // Save a new product
+
+// Save a new product with HSN and GST
 $("addProduct").onclick = async () => {
   if (!ownerLoggedIn) return alert("Please login first.");
 
   const name = $("pName").value.trim();
   const brand = $("pBrand").value.trim();
+  const description = $("pDescription").value.trim();
   const price = Number($("pPrice").value);
   const stock = Number($("pStock").value);
+  const hsnId = $("pHsn").value;
 
   if (!name || $("pPrice").value === "" ||
       $("pStock").value === "" ||
@@ -295,19 +299,45 @@ $("addProduct").onclick = async () => {
     return;
   }
 
+  let hsnData = null;
+
+  if (hsnId) {
+    const result = await db
+      .from("hsn_master")
+      .select("id, hsn_code, gst_rate, verified")
+      .eq("id", hsnId)
+      .eq("active", true)
+      .eq("verified", true)
+      .single();
+
+    if (result.error) return message(result.error);
+
+    hsnData = result.data;
+  }
+
   const { error } = await db.from("products").insert({
-    name, brand, price, stock, active: true
+    name,
+    brand,
+    description,
+    price,
+    stock,
+    active: true,
+    hsn_master_id: hsnData?.id || null,
+    hsn_code: hsnData?.hsn_code || null,
+    gst_rate: hsnData?.gst_rate ?? null,
+    hsn_verified: !!hsnData
   });
 
   if (error) return message(error);
 
-  ["pName", "pBrand", "pPrice", "pStock"]
+  ["pName", "pBrand", "pDescription", "pPrice", "pStock"]
     .forEach(id => $(id).value = "");
+
+  $("pHsn").value = "";
 
   await loadProducts();
   alert("Product saved successfully.");
 };
-
 // Delete product
 $("ownerProducts").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
