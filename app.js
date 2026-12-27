@@ -272,12 +272,18 @@ $("deliveryKm").addEventListener("input", () => {
     (sum, p) => sum + Number(p.price || 0), 0
   );
 
-  const gst = cart.reduce(
-    (sum, p) => sum +
-      Number(p.price || 0) *
-      Number(p.gst_rate || 0) / 100,
-    0
-  );
+  const cgstAmount = cart.reduce(
+  (sum, p) => sum +
+    Number(p.price || 0) *
+    Number(p.gst_rate || 0) / 200,
+  0
+);
+
+const sgstAmount = cgstAmount;
+
+const igstAmount = 0;
+
+const gstAmount = cgstAmount + sgstAmount;
 
   $("productSubtotal").textContent = money(subtotal);
   $("gstEstimate").textContent = money(gst);
