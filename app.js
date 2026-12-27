@@ -380,7 +380,7 @@ if (!Number.isFinite(km) || km <= 0) {
 const deliveryCharge = km * 50;
 const total = cart.reduce((s,p)=>s+Number(p.price),0);
 
-  const { error } = await db.from("orders").insert({
+  const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
     address,
