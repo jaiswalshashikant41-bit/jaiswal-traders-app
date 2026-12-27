@@ -395,7 +395,7 @@ const total = cart.reduce((s,p)=>s+Number(p.price),0);
     total_amount: total + deliveryCharge,
     status: "Pending"
       }).select().single();
-  });
+  
 
   if (error) return message(error);
 currentOrderId = savedOrder.id;
