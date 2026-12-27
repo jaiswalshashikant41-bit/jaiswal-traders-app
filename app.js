@@ -397,6 +397,16 @@ const total = cart.reduce((s,p)=>s+Number(p.price),0);
   });
 
   if (error) return message(error);
+  finalOrderAmount = total + deliveryCharge;
+
+$("paymentSection").classList.remove("hidden");
+
+document.querySelectorAll(
+  'input[name="paymentChoice"]'
+).forEach(input => input.checked = false);
+
+$("paymentAmount").textContent =
+  "₹" + finalOrderAmount.toFixed(2);
 
   cart = [];
   $("custName").value = "";
