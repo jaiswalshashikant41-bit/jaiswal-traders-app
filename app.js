@@ -149,12 +149,13 @@ function render() {
         <button class="primary" data-add="${esc(p.id)}">Add to cart</button>
       </article>
     `).join("") || '<p class="hint">No products available.</p>';
-
-  $("cart").innerHTML = cart.map((p, i) => `
-    <p>${esc(p.name)} — ${money(p.price)}
-      <button class="outline" data-remove="${i}">Remove</button>
-    </p>
-  `).join("") || '<p class="hint">Your cart is empty.</p>';
+$("cart").innerHTML = cart.map((p, i) => `
+  <p>
+    ${esc(p.name)} — ${money(p.price)}
+    <button class="outline" data-remove="${i}">Remove</button>
+  </p>
+`).join("") || '<p class="hint">Your cart is empty.</p>';
+  .join("") || '<p class="hint">Your cart is empty.</p>';
 
   $("ownerProducts").innerHTML = products.map(p => `
     <div class="order">
