@@ -423,7 +423,7 @@ $("deliveryEstimate").textContent = "₹0.00";
 // Customer UPI payment
 let finalOrderAmount = null;
 
-function updatePaymentAmount() {
+async function updatePaymentAmount() {
   const choice = document.querySelector(
     'input[name="paymentChoice"]:checked'
   );
