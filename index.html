@@ -49,7 +49,19 @@
         <button id="addProduct" class="primary">Save product</button>
       </div>
       <h3>Products</h3><div id="ownerProducts"></div>
-      <h3>Order requests</h3><div id="orders"></div>
+      <h3>Order requests</h3>
+<div id="orders"></div>
+
+<div class="panel">
+  <h3>Delivery charge</h3>
+  <p>Set the delivery charge separately for each order.</p>
+  <label>Delivery charge (₹)
+    <input id="deliveryCharge" type="number" min="0" step="0.01" placeholder="Enter amount">
+  </label>
+  <button id="saveDeliveryCharge" class="primary">
+    Save delivery charge
+  </button>
+</div>
       <button id="exportData" class="outline">Export shop data</button>
     </section>
   </main>
