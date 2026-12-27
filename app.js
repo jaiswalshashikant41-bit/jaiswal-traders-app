@@ -2,8 +2,8 @@ const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
+
 let products = [];
 let orders = [];
 let cart = [];
@@ -12,7 +12,8 @@ let ownerLoggedIn = false;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
   }[c]));
 }
 
@@ -21,9 +22,10 @@ function money(n) {
 }
 
 function message(error) {
-  alert(error?.message || "Something went wrong. Please try again.");
+  alert(error?.message || "Something went wrong.");
 }
 
+// Owner login screen
 const ownerSection = $("owner");
 const ownerNodes = [...ownerSection.children];
 
@@ -49,7 +51,10 @@ function showOwner(yes) {
   gate.classList.toggle("hidden", yes);
 
   ownerNodes.forEach(node => {
-    node.classList.toggle("hidden", !yes || node.classList.contains("warning"));
+    node.classList.toggle(
+      "hidden",
+      !yes || node.classList.contains("warning")
+    );
   });
 
   let logout = $("ownerLogout");
@@ -59,7 +64,8 @@ function showOwner(yes) {
     logout.id = "ownerLogout";
     logout.className = "outline";
     logout.textContent = "Logout";
-    ownerSection.insertBefore(logout, ownerSection.firstChild.nextSibling);
+    ownerSection.insertBefore(logout, gate.nextSibling);
+
     logout.onclick = async () => {
       const { error } = await db.auth.signOut();
       if (error) return message(error);
@@ -94,21 +100,22 @@ async function login() {
     return;
   }
 
-  $("ownerPassword").value = "";
+  showOwner(true);
+  await loadProducts();
+  await loadOrders();
 }
 
-gate.addEventListener("click", e => {
-  if (e.target.id === "ownerLogin") login();
-});
+$("ownerLogin").onclick = login;
 
 async function loadProducts() {
   const { data, error } = await db
     .from("products")
     .select("*")
     .eq("active", true)
-    .order("created_at");
+    .order("created_at", { ascending: false });
 
-  if (error) throw error;
+  if (error) return message(error);
+
   products = data || [];
   render();
 }
@@ -121,7 +128,8 @@ async function loadOrders() {
     .select("*")
     .order("created_at", { ascending: false });
 
-  if (error) throw error;
+  if (error) return message(error);
+
   orders = data || [];
   render();
 }
@@ -130,61 +138,71 @@ function render() {
   const q = ($("search").value || "").toLowerCase();
 
   $("catalogue").innerHTML = products
-    .filter(p => (p.name + " " + p.brand).toLowerCase().includes(q))
+    .filter(p => (p.name + " " + (p.brand || "")).toLowerCase().includes(q))
     .map(p => `
       <article class="product">
         <h4>${esc(p.name)}</h4>
-        <p>${esc(p.brand)}</p>
+        <p>${esc(p.brand || "")}</p>
         <p><b>${money(p.price)}</b></p>
-        <p>Stock: ${p.stock}</p>
+        <p>Stock: ${Number(p.stock || 0)}</p>
         <button class="primary" data-add="${esc(p.id)}">Add to cart</button>
       </article>
     `).join("") || '<p class="hint">No products available.</p>';
 
-  $("cart").innerHTML = cart.map((p,i) => `
+  $("cart").innerHTML = cart.map((p, i) => `
     <p>${esc(p.name)} — ${money(p.price)}
-    <button class="outline" data-remove="${i}">Remove</button></p>
+      <button class="outline" data-remove="${i}">Remove</button>
+    </p>
   `).join("") || '<p class="hint">Your cart is empty.</p>';
 
   $("ownerProducts").innerHTML = products.map(p => `
     <div class="order">
-      ${esc(p.name)} · ${esc(p.brand)} · ${money(p.price)}
-      · Stock ${p.stock}
+      ${esc(p.name)} · ${esc(p.brand || "")} · ${money(p.price)}
+      · Stock ${Number(p.stock || 0)}
       <button class="outline" data-delete="${esc(p.id)}">Delete</button>
     </div>
   `).join("") || '<p class="hint">No products yet.</p>';
 
-  $
+  $("orders").innerHTML = orders.map(o => `
+    <div class="order">
+      <b>${esc(o.customer_name)}</b>
+      (${esc(o.phone)})
+      <p>${esc(o.address)}</p>
+      <p>${(Array.isArray(o.items) ? o.items : [])
+        .map(x => esc(x.name)).join(", ")}</p>
+      <b>${money(o.total)}</b>
+      <p>Status: ${esc(o.status || "Pending")}</p>
+      ${o.status === "Pending" ? `
+        <button class="primary" data-accept="${esc(o.id)}">Accept</button>
+        <button class="outline" data-reject="${esc(o.id)}">Reject</button>
+      ` : ""}
+    </div>
+  `).join("") || '<p class="hint">No order requests yet.</p>';
+
+  $("productCount").textContent = products.length;
+  $("orderCount").textContent = orders.length;
 }
 
+$("searchBtn").onclick = render;
+$("search").addEventListener("input", render);
+
+// Add product to cart
 $("catalogue").addEventListener("click", e => {
   const b = e.target.closest("[data-add]");
   if (!b) return;
 
   const p = products.find(x => x.id === b.dataset.add);
   if (p) {
-    cart.push({...p});
+    if (cart.length && Number(p.stock) <= 0) {
+      alert("This product is out of stock.");
+      return;
+    }
+    cart.push(p);
     render();
   }
+});
 
-$("orders").innerHTML = orders.map(o => `
-  <div class="order">
-    <b>${esc(o.customer_name)}</b>
-    (${esc(o.phone)})
-    <p>${esc(o.address)}</p>
-    <p>${(o.items || []).map(x => esc(x.name)).join(", ")}</p>
-    <b>${money(o.total)}</b>
-    <p>Status: <strong>${esc(o.status)}</strong></p>
-    <button class="primary" data-accept="${esc(o.id)}">
-      Accept
-    </button>
-    <button class="outline" data-reject="${esc(o.id)}">
-      Reject
-    </button>
-  </div>
-`).join("") || '<p class="hint">No order requests yet.</p>';
-  
-
+// Remove from cart
 $("cart").addEventListener("click", e => {
   const b = e.target.closest("[data-remove]");
   if (!b) return;
@@ -193,8 +211,9 @@ $("cart").addEventListener("click", e => {
   render();
 });
 
+// Save a new product
 $("addProduct").onclick = async () => {
-  if (!ownerLoggedIn) return;
+  if (!ownerLoggedIn) return alert("Please login first.");
 
   const name = $("pName").value.trim();
   const brand = $("pBrand").value.trim();
@@ -204,27 +223,25 @@ $("addProduct").onclick = async () => {
   if (!name || $("pPrice").value === "" ||
       $("pStock").value === "" ||
       !Number.isFinite(price) || price < 0 ||
-      !Number.isInteger(stock) || stock < 0) {
-    alert("Enter a valid product name, price and stock.");
+      !Number.isFinite(stock) || stock < 0) {
+    alert("Enter a product name, valid price and stock.");
     return;
   }
 
   const { error } = await db.from("products").insert({
-    name, brand, price, stock
+    name, brand, price, stock, active: true
   });
 
   if (error) return message(error);
 
-  ["pName","pBrand","pPrice","pStock"].forEach(id => $(id).value = "");
+  ["pName", "pBrand", "pPrice", "pStock"]
+    .forEach(id => $(id).value = "");
 
-  try {
-    await loadProducts();
-    alert("Product saved to cloud successfully.");
-  } catch (err) {
-    message(err);
-  }
+  await loadProducts();
+  alert("Product saved successfully.");
 };
 
+// Delete product
 $("ownerProducts").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
   if (!b || !ownerLoggedIn) return;
@@ -232,18 +249,15 @@ $("ownerProducts").addEventListener("click", async e => {
   if (!confirm("Delete this product?")) return;
 
   const { error } = await db.from("products")
-    .delete()
+    .update({ active: false })
     .eq("id", b.dataset.delete);
 
   if (error) return message(error);
 
-  try {
-    await loadProducts();
-  } catch (err) {
-    message(err);
-  }
+  await loadProducts();
 });
 
+// Accept or reject order
 $("orders").addEventListener("click", async e => {
   const accept = e.target.closest("[data-accept]");
   const reject = e.target.closest("[data-reject]");
@@ -258,24 +272,17 @@ $("orders").addEventListener("click", async e => {
 
   if (!confirm(status + " this customer order?")) return;
 
-  const { error } = await db
-    .from("orders")
+  const { error } = await db.from("orders")
     .update({ status })
     .eq("id", id);
 
-  if (error) {
-    message(error);
-    return;
-  }
+  if (error) return message(error);
 
-  try {
-    await loadOrders();
-    alert("Order " + status + " successfully.");
-  } catch (err) {
-    message(err);
-  }
+  await loadOrders();
+  alert("Order " + status + " successfully.");
 });
-  
+
+// Place customer order
 $("placeOrder").onclick = async () => {
   const name = $("custName").value.trim();
   const phone = $("custPhone").value.trim();
@@ -291,40 +298,49 @@ $("placeOrder").onclick = async () => {
     return;
   }
 
-  const items = cart.map(p => ({
-    id: p.id,
-    name: p.name,
-    brand: p.brand,
-    price: p.price
-  }));
-
-  const total = items.reduce((s,p) => s + Number(p.price), 0);
+  const total = cart.reduce((s, p) => s + Number(p.price), 0);
 
   const { error } = await db.from("orders").insert({
     customer_name: name,
     phone,
     address,
-    items,
-    total
+    items: cart.map(p => ({
+      id: p.id,
+      name: p.name,
+      price: p.price
+    })),
+    total,
+    status: "Pending"
   });
 
   if (error) return message(error);
 
   cart = [];
-  render();
-  alert("Order request submitted successfully!");
   $("custName").value = "";
   $("custPhone").value = "";
   $("custAddress").value = "";
 
-  if (ownerLoggedIn) {
-    try { await loadOrders(); } catch (err) { message(err); }
-  }
+  render();
+  alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
 
-$("searchBtn").onclick = render;
-$("search").addEventListener("input", render);
+// Export currently loaded shop data
+$("exportData").onclick = () => {
+  if (!ownerLoggedIn) return alert("Please login first.");
 
+  const blob = new Blob(
+    [JSON.stringify({ products, orders }, null, 2)],
+    { type: "application/json" }
+  );
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "jaiswal-traders-data.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+// Hindi / English
 $("langBtn").onclick = () => {
   hindi = !hindi;
   $("langBtn").textContent = hindi ? "English" : "हिन्दी";
@@ -336,55 +352,47 @@ $("langBtn").onclick = () => {
     : "Browse products and send your order request.";
 };
 
+// Customer and Owner tabs
 document.querySelectorAll(".tab").forEach(b => {
   b.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach(x =>
       x.classList.toggle("active", x === b)
     );
+
     document.querySelectorAll(".page").forEach(p =>
       p.classList.toggle("hidden", p.id !== b.dataset.page)
     );
   });
 });
 
-db.auth.onAuthStateChange(async (event, session) => {
-  const isOwner = !!session?.user &&
-    session.user.id === "b881403b-b064-4737-aff2-0a04971c5f63";
-
-  showOwner(isOwner);
-
-  if (isOwner) {
-    try {
-      await loadProducts();
-      await loadOrders();
-    } catch (err) {
-      message(err);
-    }
-  }
-});
-
+// Restore existing login session and start app
 async function startApp() {
-  showOwner(false);
+  const { data, error } = await db.auth.getSession();
 
-  try {
-    const { data, error } = await db.auth.getSession();
-    if (error) throw error;
+  if (error) {
+    message(error);
+    return;
+  }
 
-    const isOwner = data.session?.user?.id ===
-      "b881403b-b064-4737-aff2-0a04971c5f63";
-
-    showOwner(isOwner);
+  if (data.session) {
+    showOwner(true);
     await loadProducts();
-
-    if (isOwner) await loadOrders();
-  } catch (err) {
-    message(err);
+    await loadOrders();
+  } else {
+    showOwner(false);
+    await loadProducts();
   }
 }
 
-startApp();
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showOwner(false);
+  }
+});
 
 if ("serviceWorker" in navigator &&
     location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+
+startApp();
