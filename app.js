@@ -577,6 +577,56 @@ document.querySelectorAll(
   input.addEventListener("change", updatePaymentAmount);
 });
 
+// Customer order tracking
+$("trackOrderBtn").onclick = async () => {
+  const orderId = $("trackOrderId").value.trim();
+  const phone = $("trackPhone").value.trim();
+
+  if (!orderId || !phone) {
+    alert("Enter your Order ID and mobile number.");
+    return;
+  }
+
+  $("trackingResult").textContent = "Checking order...";
+
+  const { data, error } = await db.rpc(
+    "track_customer_order",
+    {
+      p_order_id: orderId,
+      p_phone: phone
+    }
+  );
+
+  if (error) {
+    $("trackingResult").textContent = "";
+    return message(error);
+  }
+
+  if (!data) {
+    $("trackingResult").textContent =
+      "Order not found. Please check your Order ID and mobile number.";
+    return;
+  }
+
+  $("trackingResult").innerHTML = `
+    <div class="panel">
+      <h3>Order Details</h3>
+      <p>Order ID: ${esc(data.order_id)}</p>
+      <p>Status: <b>${esc(data.status)}</b></p>
+      <p>Payment: ${esc(data.payment_status)}</p>
+      <p>Final Bill: ${money(data.total_amount)}</p>
+      <p>Amount Received: ${money(data.amount_received)}</p>
+      <p>Remaining Balance: ${
+        money(Math.max(
+          0,
+          Number(data.total_amount || 0) -
+          Number(data.amount_received || 0)
+        ))
+      }</p>
+    </div>
+  `;
+};
+
 // Export currently loaded shop data
 $("exportData").onclick = () => {
   if (!ownerLoggedIn) return alert("Please login first.");
