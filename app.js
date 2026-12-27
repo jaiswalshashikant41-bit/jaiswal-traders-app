@@ -244,6 +244,10 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
 </button>
 
 <p>Advance amount: ${money(o.advance_amount)}</p>
+<button class="primary"
+  data-invoice="${esc(o.id)}">
+  Download GST Invoice PDF
+</button>
 <p>Remaining balance: ${
   money(
     Math.max(
