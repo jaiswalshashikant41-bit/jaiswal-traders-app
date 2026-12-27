@@ -163,21 +163,48 @@ function render() {
     </div>
   `).join("") || '<p class="hint">No products yet.</p>';
 
-  $("orders").innerHTML = orders.map(o => `
-    <div class="order">
-      <b>${esc(o.customer_name)}</b>
-      (${esc(o.phone)})
-      <p>${esc(o.address)}</p>
-      <p>${(Array.isArray(o.items) ? o.items : [])
-        .map(x => esc(x.name)).join(", ")}</p>
-      <b>${money(o.total)}</b>
-      <p>Status: ${esc(o.status || "Pending")}</p>
-      ${o.status === "Pending" ? `
-        <button class="primary" data-accept="${esc(o.id)}">Accept</button>
-        <button class="outline" data-reject="${esc(o.id)}">Reject</button>
-      ` : ""}
-    </div>
-  `).join("") || '<p class="hint">No order requests yet.</p>';
+$("orders").innerHTML = orders.map(o => `
+  <div class="order">
+    <b>${esc(o.customer_name)}</b>
+    (${esc(o.phone)})
+    <p>${esc(o.address)}</p>
+    <p>${(Array.isArray(o.items) ? o.items : [])
+      .map(x => esc(x.name)).join(", ")}</p>
+
+    <p>Product total: ${money(o.total)}</p>
+
+    <label>Delivery charge (₹)
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        value="${Number(o.delivery_charge || 0)}"
+        data-charge-input="${esc(o.id)}"
+      >
+    </label>
+
+    <button class="primary"
+      data-save-charge="${esc(o.id)}">
+      Save delivery charge
+    </button>
+
+    <p>Final bill: ${money(
+      o.total_amount || o.total
+    )}</p>
+
+    <p>Status: ${esc(o.status || "Pending")}</p>
+
+    ${o.status === "Pending" ? `
+      <button class="primary" data-accept="${esc(o.id)}">
+        Accept
+      </button>
+      <button class="outline" data-reject="${esc(o.id)}">
+        Reject
+      </button>
+    ` : ""}
+  </div>
+`).join("") || '<p class="hint">No order requests yet.</p>';
+  
 
   $("productCount").textContent = products.length;
   $("orderCount").textContent = orders.length;
@@ -257,13 +284,50 @@ $("ownerProducts").addEventListener("click", async e => {
   await loadProducts();
 });
 
-// Accept or reject order
+
+// Accept, reject and set delivery charge
 $("orders").addEventListener("click", async e => {
   const accept = e.target.closest("[data-accept]");
   const reject = e.target.closest("[data-reject]");
 
-  if (!accept && !reject) return;
   if (!ownerLoggedIn) return;
+
+  // Save delivery charge
+  const saveCharge = e.target.closest("[data-save-charge]");
+
+  if (saveCharge) {
+    const id = saveCharge.dataset.saveCharge;
+    const input = document.querySelector(
+      `[data-charge-input="${id}"]`
+    );
+
+    const charge = Number(input?.value);
+
+    if (!Number.isFinite(charge) || charge < 0) {
+      alert("Enter a valid delivery charge.");
+      return;
+    }
+
+    const order = orders.find(o => o.id === id);
+    if (!order) return;
+
+    const total = Number(order.total || 0) + charge;
+
+    const { error } = await db.from("orders")
+      .update({
+        delivery_charge: charge,
+        total_amount: total
+      })
+      .eq("id", id);
+
+    if (error) return message(error);
+
+    await loadOrders();
+    alert("Delivery charge saved successfully.");
+    return;
+  }
+
+  if (!accept && !reject) return;
 
   const id = (accept || reject).dataset.accept ||
              (accept || reject).dataset.reject;
@@ -281,6 +345,7 @@ $("orders").addEventListener("click", async e => {
   await loadOrders();
   alert("Order " + status + " successfully.");
 });
+
 
 // Place customer order
 $("placeOrder").onclick = async () => {
