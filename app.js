@@ -402,6 +402,8 @@ const total = cart.reduce((s,p)=>s+Number(p.price),0);
   $("custName").value = "";
   $("custPhone").value = "";
   $("custAddress").value = "";
+  $("deliveryKm").value = "";
+$("deliveryEstimate").textContent = "₹0.00";
 
   render();
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
