@@ -155,7 +155,7 @@ $("cart").innerHTML = cart.map((p, i) => `
     <button class="outline" data-remove="${i}">Remove</button>
   </p>
 `).join("") || '<p class="hint">Your cart is empty.</p>';
-  .join("") || '<p class="hint">Your cart is empty.</p>';
+  
 const productSubtotal = cart.reduce(
   (sum, p) => sum + Number(p.price || 0), 0
 );
