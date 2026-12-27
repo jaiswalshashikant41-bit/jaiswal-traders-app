@@ -103,6 +103,7 @@ async function login() {
   showOwner(true);
   await loadProducts();
   await loadOrders();
+  await loadHsn();
 }
 
 $("ownerLogin").onclick = login;
