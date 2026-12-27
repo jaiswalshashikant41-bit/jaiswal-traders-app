@@ -370,7 +370,15 @@ $("placeOrder").onclick = async () => {
     return;
   }
 
-  const total = cart.reduce((s, p) => s + Number(p.price), 0);
+  const km = Number($("deliveryKm").value);
+
+if (!Number.isFinite(km) || km <= 0) {
+  alert("Please enter a valid delivery distance in kilometres.");
+  return;
+}
+
+const deliveryCharge = km * 50;
+const total = cart.reduce((s,p)=>s+Number(p.price),0);
 
   const { error } = await db.from("orders").insert({
     customer_name: name,
