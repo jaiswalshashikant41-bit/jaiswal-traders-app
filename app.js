@@ -500,6 +500,7 @@ $("placeOrder").onclick = async () => {
   price: Number(p.price),
   hsn_code: p.hsn_code || null,
   gst_rate: Number(p.gst_rate || 0)
+
 })),
 
   if (!cart.length) {
