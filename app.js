@@ -3,6 +3,14 @@ const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
+window.addEventListener("error", function(e) {
+  alert("APP ERROR: " + e.message +
+        "\nLine: " + e.lineno);
+});
+
+window.addEventListener("unhandledrejection", function(e) {
+  alert("APP ERROR: " + e.reason);
+});
 
 let products = [];
 let orders = [];
