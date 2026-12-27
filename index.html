@@ -103,6 +103,11 @@
   <script>
 alert(typeof window.supabase);
   </script>
+  <script>
+window.onerror = function(message, source, line) {
+  alert("APP ERROR: " + message + " Line: " + line);
+};
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
