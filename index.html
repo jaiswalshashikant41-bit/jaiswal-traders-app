@@ -46,6 +46,33 @@
   <p>Estimated delivery charge: <strong id="deliveryEstimate">₹0.00</strong></p>
 </div>
         <button id="placeOrder" class="primary">Send order request</button>
+        
+<div class="panel">
+  <h3>Track Your Order</h3>
+
+  <label>Order ID
+    <input
+      id="trackOrderId"
+      type="text"
+      placeholder="Enter your order ID"
+    >
+  </label>
+
+  <label>Mobile Number
+    <input
+      id="trackPhone"
+      type="tel"
+      placeholder="Enter your mobile number"
+    >
+  </label>
+
+  <button id="trackOrderBtn" class="primary">
+    Track Order
+  </button>
+
+  <div id="trackingResult"></div>
+</div>
+        
         <div id="paymentSection" class="panel hidden">
   <h3>Choose payment method</h3>
 
