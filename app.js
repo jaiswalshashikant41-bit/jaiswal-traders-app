@@ -210,23 +210,15 @@ $("orders").innerHTML = orders.map(o => `
 </button>
 
 <p>Advance amount: ${money(o.advance_amount)}</p>
-
 <p>Remaining balance: ${
   money(
     Math.max(
       0,
       Number(o.total_amount || o.total || 0) -
-      (
-        o.payment_status === "Paid"
-          ? Number(o.total_amount || o.total || 0)
-          : o.payment_status === "Partially Paid"
-            ? Number(o.advance_amount || 0)
-            : 0
-      )
+      Number(o.amount_received || 0)
     )
   )
 }</p>
-
     <p>Status: ${esc(o.status || "Pending")}</p>
 
     ${o.status === "Pending" ? `
