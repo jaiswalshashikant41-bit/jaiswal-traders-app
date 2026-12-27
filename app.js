@@ -554,7 +554,7 @@ total_amount: Number(finalTotal.toFixed(2)),
 
   if (error) return message(error);
 currentOrderId = savedOrder.id;
-  finalOrderAmount = total + deliveryCharge;
+  finalOrderAmount = finalTotal;
 
 $("paymentSection").classList.remove("hidden");
 
