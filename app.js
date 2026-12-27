@@ -1,29 +1,354 @@
+const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const $ = id => document.getElementById(id);
-const KEY = "jaiswalTradersPwa_v1";
-const starter = {products:[], orders:[]};
-let data;
-try { data = JSON.parse(localStorage.getItem(KEY)) || starter; } catch { data = starter; }
+let products = [];
+let orders = [];
 let cart = [];
 let hindi = false;
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
-function money(n){return "₹"+Number(n||0).toFixed(2);}
-function render(){
-  const q = ($("search").value||"").toLowerCase();
-  $("catalogue").innerHTML = data.products.filter(p=>(p.name+" "+p.brand).toLowerCase().includes(q)).map((p,i)=>`<article class="product"><h4>${esc(p.name)}</h4><p>${esc(p.brand||"")}</p><p><b>${money(p.price)}</b></p><p>Stock: ${p.stock}</p><button class="primary" data-add="${data.products.indexOf(p)}">Add to cart</button></article>`).join("") || '<p class="hint">No products added yet. The shop owner can add products in the Owner section.</p>';
-  $("cart").innerHTML = cart.map((c,i)=>`<p>${esc(c.name)} — ${money(c.price)} <button data-remove="${i}" class="outline">Remove</button></p>`).join("") || '<p class="hint">Your cart is empty.</p>';
-  $("ownerProducts").innerHTML = data.products.map((p,i)=>`<div class="order">${esc(p.name)} · ${esc(p.brand)} · ${money(p.price)} · Stock ${p.stock} <button class="outline" data-delete="${i}">Delete</button></div>`).join("") || '<p class="hint">No products yet.</p>';
-  $("orders").innerHTML = data.orders.map(o=>`<div class="order"><b>${esc(o.name)}</b> (${esc(o.phone)})<p>${esc(o.address)}</p><p>${o.items.map(x=>esc(x.name)).join(", ")}</p><b>${money(o.total)}</b><p class="hint">${esc(o.date)}</p></div>`).join("") || '<p class="hint">No order requests yet.</p>';
-  $("productCount").textContent=data.products.length; $("orderCount").textContent=data.orders.length;
+let ownerLoggedIn = false;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("hidden",p.id!==b.dataset.page));}));
-$("searchBtn").onclick=render; $("search").addEventListener("input",render);
-$("catalogue").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b){const p=data.products[Number(b.dataset.add)];if(p){cart.push({...p});render();}}});
-$("cart").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){cart.splice(Number(b.dataset.remove),1);render();}});
-$("addProduct").onclick=()=>{const name=$("pName").value.trim(),price=Number($("pPrice").value),stock=Number($("pStock").value);if(!name||!Number.isFinite(price)||price<0||!Number.isFinite(stock)||stock<0){alert("Enter a product name, valid price and stock quantity.");return;}data.products.push({name,brand:$("pBrand").value.trim(),price,stock});["pName","pBrand","pPrice","pStock"].forEach(id=>$(id).value="");save();alert("Product saved on this device.");};
-$("ownerProducts").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b&&confirm("Delete this product?")){data.products.splice(Number(b.dataset.delete),1);save();}});
-$("placeOrder").onclick=()=>{const name=$("custName").value.trim(),phone=$("custPhone").value.trim(),address=$("custAddress").value.trim();if(!cart.length){alert("Please add a product to your cart.");return;}if(!name||!phone||!address){alert("Please enter your name, mobile number and delivery address.");return;}const total=cart.reduce((s,p)=>s+Number(p.price),0);data.orders.push({name,phone,address,items:[...cart],total,date:new Date().toLocaleString()});cart=[];save();alert("Order request saved on this device. Contact the shop to confirm delivery charges and payment.");};
-$("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jaiswal-traders-data.json";a.click();URL.revokeObjectURL(a.href);};
-$("langBtn").onclick=()=>{hindi=!hindi;$("langBtn").textContent=hindi?"English":"हिन्दी";$("welcomeTitle").textContent=hindi?"जायसवाल ट्रेडर्स में आपका स्वागत है":"Welcome to Jaiswal Traders";$("welcomeText").textContent=hindi?"उत्पाद देखें और ऑर्डर अनुरोध भेजें।":"Browse products and send your order request.";};
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-render();
+
+function money(n) {
+  return "₹" + Number(n || 0).toFixed(2);
+}
+
+function message(error) {
+  alert(error?.message || "Something went wrong. Please try again.");
+}
+
+const ownerSection = $("owner");
+const ownerNodes = [...ownerSection.children];
+
+const gate = document.createElement("div");
+gate.id = "ownerGate";
+gate.className = "panel";
+gate.innerHTML = `
+  <h2>Owner Login</h2>
+  <p>Sign in to manage Jaiswal Traders.</p>
+  <label>Email address
+    <input id="ownerEmail" type="email" placeholder="Owner email">
+  </label>
+  <label>Password
+    <input id="ownerPassword" type="password" placeholder="Password">
+  </label>
+  <button id="ownerLogin" class="primary">Login</button>
+  <p id="loginMessage" class="hint"></p>
+`;
+ownerSection.prepend(gate);
+
+function showOwner(yes) {
+  ownerLoggedIn = yes;
+  gate.classList.toggle("hidden", yes);
+
+  ownerNodes.forEach(node => {
+    node.classList.toggle("hidden", !yes || node.classList.contains("warning"));
+  });
+
+  let logout = $("ownerLogout");
+
+  if (yes && !logout) {
+    logout = document.createElement("button");
+    logout.id = "ownerLogout";
+    logout.className = "outline";
+    logout.textContent = "Logout";
+    ownerSection.insertBefore(logout, ownerSection.firstChild.nextSibling);
+    logout.onclick = async () => {
+      const { error } = await db.auth.signOut();
+      if (error) return message(error);
+      showOwner(false);
+    };
+  }
+
+  if (!yes && logout) logout.remove();
+}
+
+async function login() {
+  const email = $("ownerEmail").value.trim();
+  const password = $("ownerPassword").value;
+
+  if (!email || !password) {
+    $("loginMessage").textContent = "Enter your email and password.";
+    return;
+  }
+
+  $("ownerLogin").disabled = true;
+  $("loginMessage").textContent = "Signing in...";
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  $("ownerLogin").disabled = false;
+
+  if (error) {
+    $("loginMessage").textContent = error.message;
+    return;
+  }
+
+  $("ownerPassword").value = "";
+}
+
+gate.addEventListener("click", e => {
+  if (e.target.id === "ownerLogin") login();
+});
+
+async function loadProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at");
+
+  if (error) throw error;
+  products = data || [];
+  render();
+}
+
+async function loadOrders() {
+  if (!ownerLoggedIn) return;
+
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  orders = data || [];
+  render();
+}
+
+function render() {
+  const q = ($("search").value || "").toLowerCase();
+
+  $("catalogue").innerHTML = products
+    .filter(p => (p.name + " " + p.brand).toLowerCase().includes(q))
+    .map(p => `
+      <article class="product">
+        <h4>${esc(p.name)}</h4>
+        <p>${esc(p.brand)}</p>
+        <p><b>${money(p.price)}</b></p>
+        <p>Stock: ${p.stock}</p>
+        <button class="primary" data-add="${esc(p.id)}">Add to cart</button>
+      </article>
+    `).join("") || '<p class="hint">No products available.</p>';
+
+  $("cart").innerHTML = cart.map((p,i) => `
+    <p>${esc(p.name)} — ${money(p.price)}
+    <button class="outline" data-remove="${i}">Remove</button></p>
+  `).join("") || '<p class="hint">Your cart is empty.</p>';
+
+  $("ownerProducts").innerHTML = products.map(p => `
+    <div class="order">
+      ${esc(p.name)} · ${esc(p.brand)} · ${money(p.price)}
+      · Stock ${p.stock}
+      <button class="outline" data-delete="${esc(p.id)}">Delete</button>
+    </div>
+  `).join("") || '<p class="hint">No products yet.</p>';
+
+  $("orders").innerHTML = orders.map(o => `
+    <div class="order">
+      <b>${esc(o.customer_name)}</b>
+      (${esc(o.phone)})
+      <p>${esc(o.address)}</p>
+      <p>${(o.items || []).map(x => esc(x.name)).join(", ")}</p>
+      <b>${money(o.total)}</b>
+      <p>Status: ${esc(o.status)}</p>
+      <p class="hint">${esc(o.created_at)}</p>
+    </div>
+  `).join("") || '<p class="hint">No order requests yet.</p>';
+
+  $("productCount").textContent = products.length;
+  $("orderCount").textContent = orders.length;
+}
+
+$("catalogue").addEventListener("click", e => {
+  const b = e.target.closest("[data-add]");
+  if (!b) return;
+
+  const p = products.find(x => x.id === b.dataset.add);
+  if (p) {
+    cart.push({...p});
+    render();
+  }
+});
+
+$("cart").addEventListener("click", e => {
+  const b = e.target.closest("[data-remove]");
+  if (!b) return;
+
+  cart.splice(Number(b.dataset.remove), 1);
+  render();
+});
+
+$("addProduct").onclick = async () => {
+  if (!ownerLoggedIn) return;
+
+  const name = $("pName").value.trim();
+  const brand = $("pBrand").value.trim();
+  const price = Number($("pPrice").value);
+  const stock = Number($("pStock").value);
+
+  if (!name || $("pPrice").value === "" ||
+      $("pStock").value === "" ||
+      !Number.isFinite(price) || price < 0 ||
+      !Number.isInteger(stock) || stock < 0) {
+    alert("Enter a valid product name, price and stock.");
+    return;
+  }
+
+  const { error } = await db.from("products").insert({
+    name, brand, price, stock
+  });
+
+  if (error) return message(error);
+
+  ["pName","pBrand","pPrice","pStock"].forEach(id => $(id).value = "");
+
+  try {
+    await loadProducts();
+    alert("Product saved to cloud successfully.");
+  } catch (err) {
+    message(err);
+  }
+};
+
+$("ownerProducts").addEventListener("click", async e => {
+  const b = e.target.closest("[data-delete]");
+  if (!b || !ownerLoggedIn) return;
+
+  if (!confirm("Delete this product?")) return;
+
+  const { error } = await db.from("products")
+    .delete()
+    .eq("id", b.dataset.delete);
+
+  if (error) return message(error);
+
+  try {
+    await loadProducts();
+  } catch (err) {
+    message(err);
+  }
+});
+
+$("placeOrder").onclick = async () => {
+  const name = $("custName").value.trim();
+  const phone = $("custPhone").value.trim();
+  const address = $("custAddress").value.trim();
+
+  if (!cart.length) {
+    alert("Please add a product to your cart.");
+    return;
+  }
+
+  if (!name || !phone || !address) {
+    alert("Enter your name, mobile number and address.");
+    return;
+  }
+
+  const items = cart.map(p => ({
+    id: p.id,
+    name: p.name,
+    brand: p.brand,
+    price: p.price
+  }));
+
+  const total = items.reduce((s,p) => s + Number(p.price), 0);
+
+  const { error } = await db.from("orders").insert({
+    customer_name: name,
+    phone,
+    address,
+    items,
+    total
+  });
+
+  if (error) return message(error);
+
+  cart = [];
+  render();
+  alert("Order request submitted successfully!");
+  $("custName").value = "";
+  $("custPhone").value = "";
+  $("custAddress").value = "";
+
+  if (ownerLoggedIn) {
+    try { await loadOrders(); } catch (err) { message(err); }
+  }
+};
+
+$("searchBtn").onclick = render;
+$("search").addEventListener("input", render);
+
+$("langBtn").onclick = () => {
+  hindi = !hindi;
+  $("langBtn").textContent = hindi ? "English" : "हिन्दी";
+  $("welcomeTitle").textContent = hindi
+    ? "जायसवाल ट्रेडर्स में आपका स्वागत है"
+    : "Welcome to Jaiswal Traders";
+  $("welcomeText").textContent = hindi
+    ? "उत्पाद देखें और ऑर्डर अनुरोध भेजें।"
+    : "Browse products and send your order request.";
+};
+
+document.querySelectorAll(".tab").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x =>
+      x.classList.toggle("active", x === b)
+    );
+    document.querySelectorAll(".page").forEach(p =>
+      p.classList.toggle("hidden", p.id !== b.dataset.page)
+    );
+  });
+});
+
+db.auth.onAuthStateChange(async (event, session) => {
+  const isOwner = !!session?.user &&
+    session.user.id === "b881403b-b064-4737-aff2-0a04971c5f63";
+
+  showOwner(isOwner);
+
+  if (isOwner) {
+    try {
+      await loadProducts();
+      await loadOrders();
+    } catch (err) {
+      message(err);
+    }
+  }
+});
+
+async function startApp() {
+  showOwner(false);
+
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+
+    const isOwner = data.session?.user?.id ===
+      "b881403b-b064-4737-aff2-0a04971c5f63";
+
+    showOwner(isOwner);
+    await loadProducts();
+
+    if (isOwner) await loadOrders();
+  } catch (err) {
+    message(err);
+  }
+}
+
+startApp();
+
+if ("serviceWorker" in navigator &&
+    location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
