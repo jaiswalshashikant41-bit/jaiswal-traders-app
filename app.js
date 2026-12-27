@@ -412,14 +412,27 @@ if (savePayment) {
 
   if (!confirm(status + " this customer order?")) return;
 
-  const { error } = await db.from("orders")
-    .update({ status })
+  let error;
+
+if (accept) {
+  const result = await db.rpc(
+    "accept_order_and_reduce_stock",
+    { p_order_id: id }
+  );
+  error = result.error;
+} else {
+  const result = await db.from("orders")
+    .update({ status: "Rejected" })
     .eq("id", id);
+  error = result.error;
+}
 
-  if (error) return message(error);
+if (error) return message(error);
 
-  await loadOrders();
-  alert("Order " + status + " successfully.");
+await loadProducts();
+await loadOrders();
+
+alert("Order " + status + " successfully.");
 });
 
 
