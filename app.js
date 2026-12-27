@@ -211,6 +211,13 @@ $("orders").innerHTML = orders.map(o => `
 }
 
 $("searchBtn").onclick = render;
+$("deliveryKm").addEventListener("input", () => {
+  const km = Number($("deliveryKm").value || 0);
+  const charge = km * 50;
+
+  $("deliveryEstimate").textContent =
+    "₹" + charge.toFixed(2);
+});
 $("search").addEventListener("input", render);
 
 // Add product to cart
