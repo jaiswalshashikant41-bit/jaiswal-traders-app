@@ -268,8 +268,23 @@ $("deliveryKm").addEventListener("input", () => {
   const km = Number($("deliveryKm").value || 0);
   const charge = km * 50;
 
-  $("deliveryEstimate").textContent =
-    "₹" + charge.toFixed(2);
+  const subtotal = cart.reduce(
+    (sum, p) => sum + Number(p.price || 0), 0
+  );
+
+  const gst = cart.reduce(
+    (sum, p) => sum +
+      Number(p.price || 0) *
+      Number(p.gst_rate || 0) / 100,
+    0
+  );
+
+  $("productSubtotal").textContent = money(subtotal);
+  $("gstEstimate").textContent = money(gst);
+  $("deliveryEstimate").textContent = money(charge);
+
+  $("finalEstimate").textContent =
+    money(subtotal + gst + charge);
 });
 $("search").addEventListener("input", render);
 
