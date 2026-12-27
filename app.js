@@ -408,6 +408,49 @@ $("deliveryEstimate").textContent = "₹0.00";
   render();
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
+// Customer UPI payment
+let currentPaymentAmount = 0;
+
+function updatePaymentAmount() {
+  const choice = document.querySelector(
+    'input[name="paymentChoice"]:checked'
+  );
+
+  if (!choice) return;
+
+  currentPaymentAmount = choice.value === "advance"
+    ? Math.ceil(currentPaymentAmount * 0.75 * 100) / 100
+    : currentPaymentAmount;
+
+  $("paymentAmount").textContent =
+    "₹" + currentPaymentAmount.toFixed(2);
+
+  $("upiQR").innerHTML = "";
+
+  const upiLink =
+    "upi://pay?pa=7521071852@upi" +
+    "&pn=Jaiswal%20Traders" +
+    "&am=" + currentPaymentAmount.toFixed(2) +
+    "&cu=INR";
+
+  if (window.QRCode) {
+    new QRCode($("upiQR"), {
+      text: upiLink,
+      width: 180,
+      height: 180
+    });
+  }
+
+  $("payUPI").onclick = () => {
+    window.location.href = upiLink;
+  };
+}
+
+document.querySelectorAll(
+  'input[name="paymentChoice"]'
+).forEach(input => {
+  input.addEventListener("change", updatePaymentAmount);
+});
 
 // Export currently loaded shop data
 $("exportData").onclick = () => {
