@@ -194,7 +194,19 @@ $("orders").innerHTML = orders.map(o => `
       .map(x => esc(x.name)).join(", ")}</p>
 
     <p>Product total: ${money(o.total)}</p>
+<p>Product HSN and GST details:</p>
+${(Array.isArray(o.items) ? o.items : []).map(x => `
+  <p>
+    ${esc(x.name)} —
+    HSN: ${esc(x.hsn_code || "Not assigned")} —
+    GST: ${Number(x.gst_rate || 0)}%
+  </p>
+`).join("")}
 
+<p>CGST: ${money(o.cgst_amount || 0)}</p>
+<p>SGST: ${money(o.sgst_amount || 0)}</p>
+<p>IGST: ${money(o.igst_amount || 0)}</p>
+<p>Total GST: ${money(o.gst_amount || 0)}</p>
     <label>Delivery charge (₹)
       <input
         type="number"
