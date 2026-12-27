@@ -590,6 +590,9 @@ const gstAmount = cart.reduce(
 );
 
 const finalTotal = total + gstAmount + deliveryCharge;
+  const cgstAmount = Number((gstAmount / 2).toFixed(2));
+const sgstAmount = Number((gstAmount - cgstAmount).toFixed(2));
+const igstAmount = 0;
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
