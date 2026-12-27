@@ -398,6 +398,7 @@ const total = cart.reduce((s,p)=>s+Number(p.price),0);
   });
 
   if (error) return message(error);
+currentOrderId = savedOrder.id;
   finalOrderAmount = total + deliveryCharge;
 
 $("paymentSection").classList.remove("hidden");
