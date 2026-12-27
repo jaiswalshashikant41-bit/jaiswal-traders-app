@@ -435,6 +435,20 @@ async function updatePaymentAmount() {
     : finalOrderAmount;
 
   $("paymentAmount").textContent = "₹" + amount.toFixed(2);
+  const { error } = await db.from("orders")
+  .update({
+    payment_method: choice.value === "full"
+      ? "Full UPI"
+      : "75% UPI + 25% COD",
+    advance_amount: amount,
+    payment_status: "Unpaid"
+  })
+  .eq("id", currentOrderId);
+
+if (error) {
+  message(error);
+  return;
+}
   $("upiQR").innerHTML = "";
 
   const upiLink =
