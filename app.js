@@ -543,9 +543,10 @@ const finalTotal = total + gstAmount + deliveryCharge;
       price: p.price
     })),
         total,
-    delivery_km: km,
-    delivery_charge: deliveryCharge,
-    total_amount: total + deliveryCharge,
+gst_amount: Number(gstAmount.toFixed(2)),
+delivery_km: km,
+delivery_charge: deliveryCharge,
+total_amount: Number(finalTotal.toFixed(2)),
     status: "Pending"
       }).select().single();
   
