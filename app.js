@@ -222,13 +222,17 @@ $("orders").innerHTML = orders.map(o => `
     <p>Status: ${esc(o.status || "Pending")}</p>
 
     ${o.status === "Pending" ? `
-      <button class="primary" data-accept="${esc(o.id)}">
-        Accept
-      </button>
-      <button class="outline" data-reject="${esc(o.id)}">
-        Reject
-      </button>
-    ` : ""}
+  <button class="primary" data-accept="${esc(o.id)}">
+    Accept
+  </button>
+  <button class="outline" data-reject="${esc(o.id)}">
+    Reject
+  </button>
+` : o.status === "Accepted" ? `
+  <button class="outline" data-reject="${esc(o.id)}">
+    Reject
+  </button>
+` : ""}
   </div>
 `).join("") || '<p class="hint">No order requests yet.</p>';
   
