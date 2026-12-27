@@ -907,12 +907,14 @@ async function startApp() {
   }
 
   if (data.session) {
-    showOwner(true);
-    await loadProducts();
-    await loadOrders();
-  } else {
-    showOwner(false);
-    await loadProducts();
+  showOwner(true);
+  await loadProducts();
+  await loadOrders();
+  await loadHsn();
+} else {
+  showOwner(false);
+  await loadProducts();
+  await loadHsn();
   }
 }
 
