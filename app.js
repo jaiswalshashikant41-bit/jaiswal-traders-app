@@ -420,7 +420,7 @@ $("deliveryEstimate").textContent = "₹0.00";
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
 // Customer UPI payment
-let finalOrderAmount = 0;
+let finalOrderAmount = null;
 
 function updatePaymentAmount() {
   const choice = document.querySelector(
