@@ -156,7 +156,26 @@ $("cart").innerHTML = cart.map((p, i) => `
   </p>
 `).join("") || '<p class="hint">Your cart is empty.</p>';
   .join("") || '<p class="hint">Your cart is empty.</p>';
+const productSubtotal = cart.reduce(
+  (sum, p) => sum + Number(p.price || 0), 0
+);
 
+const gstEstimate = cart.reduce(
+  (sum, p) => sum +
+    Number(p.price || 0) *
+    Number(p.gst_rate || 0) / 100,
+  0
+);
+
+const km = Number($("deliveryKm").value || 0);
+const deliveryEstimate = km * 50;
+
+$("productSubtotal").textContent = money(productSubtotal);
+$("gstEstimate").textContent = money(gstEstimate);
+$("deliveryEstimate").textContent = money(deliveryEstimate);
+
+$("finalEstimate").textContent =
+  money(productSubtotal + gstEstimate + deliveryEstimate);
   $("ownerProducts").innerHTML = products.map(p => `
     <div class="order">
       ${esc(p.name)} · ${esc(p.brand || "")} · ${money(p.price)}
