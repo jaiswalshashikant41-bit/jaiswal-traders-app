@@ -676,6 +676,7 @@ $("orderHistoryBtn").onclick = async () => {
   `;
 };
 // HSN and GST management
+
 async function loadHsn() {
   const { data, error } = await db
     .from("hsn_master")
@@ -685,7 +686,9 @@ async function loadHsn() {
 
   if (error) return message(error);
 
-  $("hsnList").innerHTML = (data || []).map(h => `
+  const records = data || [];
+
+  $("hsnList").innerHTML = records.map(h => `
     <div class="order">
       <b>HSN: ${esc(h.hsn_code)}</b>
       <p>${esc(h.description)}</p>
@@ -693,8 +696,18 @@ async function loadHsn() {
       <p>${h.verified ? "Verified" : "Needs verification"}</p>
     </div>
   `).join("") || "<p>No HSN records yet.</p>";
-}
 
+  $("pHsn").innerHTML =
+    '<option value="">Select verified HSN</option>' +
+    records
+      .filter(h => h.verified)
+      .map(h => `
+        <option value="${esc(h.id)}">
+          ${esc(h.hsn_code)} - ${esc(h.description)}
+          (${Number(h.gst_rate)}% GST)
+        </option>
+      `).join("");
+}
 $("addHsn").onclick = async () => {
   const hsn_code = $("hsnCode").value.trim();
   const description = $("hsnDescription").value.trim();
