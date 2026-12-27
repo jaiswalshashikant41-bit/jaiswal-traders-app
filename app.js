@@ -421,10 +421,25 @@ if (accept) {
   );
   error = result.error;
 } else {
-  const result = await db.from("orders")
-    .update({ status: "Rejected" })
-    .eq("id", id);
-  error = result.error;
+  const order = orders.find(o => o.id === id);
+
+  if (!order) {
+    alert("Order not found.");
+    return;
+  }
+
+  if (order.status === "Accepted") {
+    const result = await db.rpc(
+      "reject_order_and_restore_stock",
+      { p_order_id: id }
+    );
+    error = result.error;
+  } else {
+    const result = await db.from("orders")
+      .update({ status: "Rejected" })
+      .eq("id", id);
+    error = result.error;
+  }
 }
 
 if (error) return message(error);
