@@ -595,10 +595,13 @@ const finalTotal = total + gstAmount + deliveryCharge;
     phone,
     address,
     items: cart.map(p => ({
-      id: p.id,
-      name: p.name,
-      price: p.price
-    })),
+  id: p.id,
+  name: p.name,
+  brand: p.brand || "",
+  price: Number(p.price),
+  hsn_code: p.hsn_code || null,
+  gst_rate: Number(p.gst_rate || 0)
+})),
         total,
 gst_amount: Number(gstAmount.toFixed(2)),
 cgst_amount: Number(cgstAmount.toFixed(2)),
