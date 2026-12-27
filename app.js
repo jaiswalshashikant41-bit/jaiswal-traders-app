@@ -154,20 +154,7 @@ function render() {
     </div>
   `).join("") || '<p class="hint">No products yet.</p>';
 
-  $("orders").innerHTML = orders.map(o => `
-    <div class="order">
-      <b>${esc(o.customer_name)}</b>
-      (${esc(o.phone)})
-      <p>${esc(o.address)}</p>
-      <p>${(o.items || []).map(x => esc(x.name)).join(", ")}</p>
-      <b>${money(o.total)}</b>
-      <p>Status: ${esc(o.status)}</p>
-      <p class="hint">${esc(o.created_at)}</p>
-    </div>
-  `).join("") || '<p class="hint">No order requests yet.</p>';
-
-  $("productCount").textContent = products.length;
-  $("orderCount").textContent = orders.length;
+  $
 }
 
 $("catalogue").addEventListener("click", e => {
@@ -179,7 +166,24 @@ $("catalogue").addEventListener("click", e => {
     cart.push({...p});
     render();
   }
-});
+
+$("orders").innerHTML = orders.map(o => `
+  <div class="order">
+    <b>${esc(o.customer_name)}</b>
+    (${esc(o.phone)})
+    <p>${esc(o.address)}</p>
+    <p>${(o.items || []).map(x => esc(x.name)).join(", ")}</p>
+    <b>${money(o.total)}</b>
+    <p>Status: <strong>${esc(o.status)}</strong></p>
+    <button class="primary" data-accept="${esc(o.id)}">
+      Accept
+    </button>
+    <button class="outline" data-reject="${esc(o.id)}">
+      Reject
+    </button>
+  </div>
+`).join("") || '<p class="hint">No order requests yet.</p>';
+  
 
 $("cart").addEventListener("click", e => {
   const b = e.target.closest("[data-remove]");
@@ -240,6 +244,38 @@ $("ownerProducts").addEventListener("click", async e => {
   }
 });
 
+$("orders").addEventListener("click", async e => {
+  const accept = e.target.closest("[data-accept]");
+  const reject = e.target.closest("[data-reject]");
+
+  if (!accept && !reject) return;
+  if (!ownerLoggedIn) return;
+
+  const id = (accept || reject).dataset.accept ||
+             (accept || reject).dataset.reject;
+
+  const status = accept ? "Accepted" : "Rejected";
+
+  if (!confirm(status + " this customer order?")) return;
+
+  const { error } = await db
+    .from("orders")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    message(error);
+    return;
+  }
+
+  try {
+    await loadOrders();
+    alert("Order " + status + " successfully.");
+  } catch (err) {
+    message(err);
+  }
+});
+  
 $("placeOrder").onclick = async () => {
   const name = $("custName").value.trim();
   const phone = $("custPhone").value.trim();
