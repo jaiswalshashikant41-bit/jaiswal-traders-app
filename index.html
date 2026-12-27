@@ -148,23 +148,27 @@
   </label>
 
   <label>Description
-  <input
-    id="hsnDescription"
-    type="text"
-    placeholder="Product classification"
-  >
-  </label>
-    <option value="">Select verified HSN</option>
-  </select>
-</label>
-<p id="hsnSuggestion" class="hint">
-  HSN suggestions will appear here.
-</p>
-    <input id="hsnDescription" placeholder="Product classification">
+    <input id="hsnDescription"
+      type="text"
+      placeholder="Product classification">
   </label>
 
+  <label>HSN and GST classification
+    <select id="pHsn">
+      <option value="">Select verified HSN</option>
+    </select>
+  </label>
+
+  <p id="hsnSuggestion" class="hint">
+    HSN suggestions will appear here.
+  </p>
+
   <label>GST Rate (%)
-    <input id="hsnGstRate" type="number" min="0" step="0.01" value="18">
+    <input id="hsnGstRate"
+      type="number"
+      min="0"
+      step="0.01"
+      value="18">
   </label>
 
   <label>
@@ -175,7 +179,7 @@
   <button id="addHsn" class="primary">Save HSN</button>
 
   <div id="hsnList"></div>
-      </div>
+</div>
       <h3>Products</h3><div id="ownerProducts"></div>
       <h3>Order requests</h3>
 <div id="orders"></div>
