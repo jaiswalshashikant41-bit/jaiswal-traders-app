@@ -674,7 +674,58 @@ $("orderHistoryBtn").onclick = async () => {
     </div>
   `;
 };
+// HSN and GST management
+async function loadHsn() {
+  const { data, error } = await db
+    .from("hsn_master")
+    .select("*")
+    .eq("active", true)
+    .order("hsn_code");
 
+  if (error) return message(error);
+
+  $("hsnList").innerHTML = (data || []).map(h => `
+    <div class="order">
+      <b>HSN: ${esc(h.hsn_code)}</b>
+      <p>${esc(h.description)}</p>
+      <p>GST: ${Number(h.gst_rate)}%</p>
+      <p>${h.verified ? "Verified" : "Needs verification"}</p>
+    </div>
+  `).join("") || "<p>No HSN records yet.</p>";
+}
+
+$("addHsn").onclick = async () => {
+  const hsn_code = $("hsnCode").value.trim();
+  const description = $("hsnDescription").value.trim();
+  const gst_rate = Number($("hsnGstRate").value);
+  const verified = $("hsnVerified").checked;
+
+  if (!/^[0-9]{4,8}$/.test(hsn_code) ||
+      !description || !Number.isFinite(gst_rate) ||
+      gst_rate < 0 || gst_rate > 100) {
+    alert("Enter a valid HSN code, description and GST rate.");
+    return;
+  }
+
+  const { error } = await db
+    .from("hsn_master")
+    .insert({
+      hsn_code,
+      description,
+      gst_rate,
+      verified
+    });
+
+  if (error) return message(error);
+
+  $("hsnCode").value = "";
+  $("hsnDescription").value = "";
+  $("hsnGstRate").value = "18";
+  $("hsnVerified").checked = false;
+
+  await loadHsn();
+  alert("HSN record saved successfully.");
+};
 // Export currently loaded shop data
 $("exportData").onclick = () => {
   if (!ownerLoggedIn) return alert("Please login first.");
