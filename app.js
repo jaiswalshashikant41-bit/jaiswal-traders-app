@@ -627,6 +627,53 @@ $("trackOrderBtn").onclick = async () => {
     </div>
   `;
 };
+// Customer order history
+$("orderHistoryBtn").onclick = async () => {
+  const orderId = $("trackOrderId").value.trim();
+  const phone = $("trackPhone").value.trim();
+
+  if (!orderId || !phone) {
+    alert("Enter your Order ID and mobile number first.");
+    return;
+  }
+
+  $("orderHistoryResult").textContent = "Loading order history...";
+
+  const { data, error } = await db.rpc(
+    "get_customer_order_history",
+    {
+      p_order_id: orderId,
+      p_phone: phone
+    }
+  );
+
+  if (error) {
+    $("orderHistoryResult").textContent = "";
+    return message(error);
+  }
+
+  if (!data) {
+    $("orderHistoryResult").textContent =
+      "Verification failed. Check your Order ID and mobile number.";
+    return;
+  }
+
+  $("orderHistoryResult").innerHTML = `
+    <div class="panel">
+      <h3>My Previous Orders</h3>
+      ${data.map(o => `
+        <div class="order">
+          <p>Order ID: ${esc(o.order_id)}</p>
+          <p>Status: ${esc(o.status)}</p>
+          <p>Payment: ${esc(o.payment_status || "Unpaid")}</p>
+          <p>Total: ${money(o.total_amount)}</p>
+          <p>Received: ${money(o.amount_received)}</p>
+          <p>Date: ${esc(new Date(o.created_at).toLocaleString())}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+};
 
 // Export currently loaded shop data
 $("exportData").onclick = () => {
