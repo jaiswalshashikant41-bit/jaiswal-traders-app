@@ -389,7 +389,10 @@ const total = cart.reduce((s,p)=>s+Number(p.price),0);
       name: p.name,
       price: p.price
     })),
-    total,
+        total,
+    delivery_km: km,
+    delivery_charge: deliveryCharge,
+    total_amount: total + deliveryCharge,
     status: "Pending"
   });
 
