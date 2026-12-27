@@ -921,6 +921,7 @@ if ("serviceWorker" in navigator &&
     location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+startApp();
 // Generate GST Invoice PDF
 $("orders").addEventListener("click", e => {
   const button = e.target.closest("[data-invoice]");
@@ -1052,5 +1053,5 @@ $("orders").addEventListener("click", e => {
   doc.save("Jaiswal-Traders-Invoice-" + order.id + ".pdf");
 });
 
-startApp();
+
 
