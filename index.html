@@ -114,6 +114,30 @@
         <label>Stock quantity <input id="pStock" type="number" min="0" step="1" placeholder="0"></label>
         <button id="addProduct" class="primary">Save product</button>
       </div>
+      <div class="panel">
+  <h3>HSN and GST Management</h3>
+
+  <label>HSN Code
+    <input id="hsnCode" placeholder="Enter HSN code">
+  </label>
+
+  <label>Description
+    <input id="hsnDescription" placeholder="Product classification">
+  </label>
+
+  <label>GST Rate (%)
+    <input id="hsnGstRate" type="number" min="0" step="0.01" value="18">
+  </label>
+
+  <label>
+    <input id="hsnVerified" type="checkbox">
+    I have verified this classification
+  </label>
+
+  <button id="addHsn" class="primary">Save HSN</button>
+
+  <div id="hsnList"></div>
+      </div>
       <h3>Products</h3><div id="ownerProducts"></div>
       <h3>Order requests</h3>
 <div id="orders"></div>
