@@ -31,7 +31,18 @@
         <p>Delivery charges are confirmed by the shop. UPI prepaid is supported. Cash on delivery is available only after at least 75% advance payment.</p>
         <label>Your name <input id="custName" placeholder="Customer name"></label>
         <label>Mobile number <input id="custPhone" inputmode="tel" placeholder="Mobile number"></label>
-        <label>Delivery address <textarea id="custAddress" placeholder="Full delivery address"></textarea></label>
+        <label>Delivery address
+  <textarea id="custAddress" placeholder="Full delivery address"></textarea>
+</label>
+
+<label>One-way delivery distance (km)
+  <input id="deliveryKm" type="number" min="0.1" step="0.1" placeholder="Enter distance in km">
+</label>
+
+<div class="panel">
+  <p>Delivery rate: ₹50 per km</p>
+  <p>Estimated delivery charge: <strong id="deliveryEstimate">₹0.00</strong></p>
+</div>
         <button id="placeOrder" class="primary">Send order request</button>
         <p class="hint">This starter version saves data on this device only. Online ordering across devices needs a secure cloud database and payment integration.</p>
       </div>
