@@ -493,6 +493,14 @@ $("placeOrder").onclick = async () => {
   const name = $("custName").value.trim();
   const phone = $("custPhone").value.trim();
   const address = $("custAddress").value.trim();
+  items: cart.map(p => ({
+  id: p.id,
+  name: p.name,
+  brand: p.brand || "",
+  price: Number(p.price),
+  hsn_code: p.hsn_code || null,
+  gst_rate: Number(p.gst_rate || 0)
+})),
 
   if (!cart.length) {
     alert("Please add a product to your cart.");
