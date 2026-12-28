@@ -647,7 +647,32 @@ $("orders").addEventListener("click", e => {
     "PROVISIONAL BILL - NOT A GST TAX INVOICE.",
     pageWidth / 2, y, { align: "center" }
   );
+// Signature section
+y += 15;
 
+if (y > 255) {
+  doc.addPage();
+  y = 35;
+}
+
+doc.setDrawColor(80, 80, 80);
+
+// Customer signature
+doc.line(20, y + 15, 85, y + 15);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(9);
+doc.text("Customer's Signature", 52, y + 21, {
+  align: "center"
+});
+
+// Shop signature
+doc.line(125, y + 15, 190, y + 15);
+doc.text("For JAISWAL TRADERS", 157, y, {
+  align: "center"
+});
+doc.text("Authorized Signatory", 157, y + 21, {
+  align: "center"
+});
   doc.save("Jaiswal-Traders-" + order.id + ".pdf");
 });
 
