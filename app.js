@@ -402,28 +402,23 @@ $("addProduct").onclick = async () => {
   }
 
   const { error } = await db.from("products").insert({
-    name,
-    brand,
-    description,
-    price,
-    stock,
-    active: true,
-    hsn_master_id: hsnData?.id || null,
-    hsn_code: hsnData?.hsn_code || null,
-    gst_rate: hsnData?.gst_rate ?? null,
-    hsn_verified: !!hsnData
-  });
+  const purchasePrice = Number($("pPurchasePrice").value || 0);
 
-  if (error) return message(error);
+const { error } = await db.from("products").insert({
+  name,
+  brand,
+  description,
+  price,
+  purchase_price: purchasePrice,
+  stock,
+  active: true,
+  hsn_master_id: hsnData?.id || null,
+  hsn_code: hsnData?.hsn_code || null,
+  gst_rate: hsnData?.gst_rate ?? null,
+  hsn_verified: !!hsnData
+});
 
-  ["pName", "pBrand", "pDescription", "pPrice", "pStock"]
-    .forEach(id => $(id).value = "");
-
-  $("pHsn").value = "";
-
-  await loadProducts();
-  alert("Product saved successfully.");
-};
+if (error) return message(error);
 // Delete product
 $("ownerProducts").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
