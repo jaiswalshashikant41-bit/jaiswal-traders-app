@@ -1,18 +1,41 @@
-JAISWAL TRADERS PWA STARTER
+# Jaiswal Traders — source fixes
 
-This is a starter PWA package. It is a local demo, not a live production store.
+This package contains source-level fixes based on the uploaded project.
 
-Included:
-- Customer catalogue and cart
-- Owner product entry and order-request view
-- Local device storage
-- PWA manifest and offline service worker
-- Hindi/English welcome text toggle
+## Changes made
+- Fixed the out-of-stock cart check so it applies even when the cart is empty.
+- Prevented adding more copies of a product than the stock currently shown by the app.
+- Disabled the catalogue button for products with no stock.
+- Removed checkout debug alerts that exposed purchase-cost data on screen.
+- Removed purchase cost from the customer-facing order item payload.
+- Validated purchase price before saving a product.
+- Corrected delivery-charge updates so the final amount includes product subtotal, GST, and delivery.
+- Centralized cart subtotal/GST/delivery calculations and rounded line GST consistently.
+- Declared the current order ID explicitly and guarded payment selection.
+- Corrected PWA icon paths to match the icon files actually present in the repository.
+- Bumped the service-worker cache version so clients can receive the changed files.
+- Removed the duplicate Supabase library include.
+- Improved small-screen layout and keyboard focus styles.
+- Updated owner workspace copy to reflect Supabase authentication already present in the app.
 
-Important:
-- Owner section is NOT secured with login yet.
-- Data is stored only in the browser/device where it is entered.
-- No live UPI collection, SMS OTP, cloud sync, GST invoice engine, or multi-device order delivery is connected.
-- Before public launch, add secure owner authentication, cloud database, payment gateway/UPI verification, server-side order processing, privacy/terms, and GST/business checks.
+## Important limitations
+These changes do not verify or modify your live Supabase database. The following still require database-side review and testing:
+- Row Level Security (RLS) policies for products, orders, and HSN records.
+- The `accept_order_and_reduce_stock` and `reject_order_and_restore_stock` RPC functions.
+- The `track_customer_order` and `get_customer_order_history` RPC functions.
+- The `owner_sales_summary` view and its access policy.
+- Database constraints, column types, triggers, and race-safe stock deduction.
+- UPI payment verification. A UPI deep link or QR code does not prove that payment was received. The owner must verify the bank/UPI receipt or use a verified payment gateway webhook before marking an order paid.
 
-To publish: upload the contents of this folder to a static HTTPS hosting service. Do not share the owner screen publicly until authentication is added.
+## Deployment
+1. Keep a backup of the current GitHub repository.
+2. Extract this ZIP and replace the matching project files in the repository.
+3. Commit and push the changes to GitHub.
+4. Wait for GitHub Pages deployment to complete.
+5. Reopen the app and hard-refresh it. The service-worker cache version was bumped to v4.
+6. Test with a non-critical sample product/order before using it for live transactions.
+
+## Security
+- The Supabase publishable/anon key in a browser app is expected to be public. Its safety depends on correct RLS policies.
+- Never put a Supabase service-role key, database password, or private payment credentials in browser code or GitHub.
+- Do not assume the customer tracking RPC is safe until its SQL implementation and grants have been reviewed.

@@ -1,1 +1,30 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f3f6fa;color:#172334}.top{background:#173b67;color:white;padding:18px 16px;display:flex;justify-content:space-between;align-items:center}.top h1{font-size:22px;margin:0}.top p{margin:4px 0 0;font-size:13px;opacity:.85}.tabs{display:flex;gap:8px;padding:12px;background:white;position:sticky;top:0;z-index:2}.tab,button{border:0;border-radius:9px;padding:11px 14px;font:inherit;cursor:pointer}.tab{flex:1;background:#e8edf4}.tab.active,.primary{background:#173b67;color:white}.outline{background:white;color:#173b67;border:1px solid #b9c8da}.page{padding:16px;max-width:900px;margin:auto}.hidden{display:none}.welcome,.panel{background:white;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #152c4510}.welcome h2{margin:0 0 6px}.row{display:flex;gap:8px;margin:14px 0}.row input{flex:1}input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;margin:5px 0 12px;background:white}label{display:block;font-size:14px;margin-top:10px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.product,.order{background:white;padding:13px;border-radius:12px;border:1px solid #e0e7ef}.product h4{margin:0 0 6px}.product p{margin:4px 0;color:#526174;font-size:14px}.product button{margin-top:8px;width:100%}.hint{font-size:12px;color:#64748b;line-height:1.5}.warning{border-left:4px solid #d97706;background:#fff8e8}.stats{display:flex;gap:10px}.stats div{background:white;padding:14px;border-radius:12px;flex:1;display:flex;flex-direction:column}.stats strong{font-size:24px}.stats span{font-size:13px;color:#64748b}footer{text-align:center;padding:22px;color:#64748b;font-size:12px}h3{margin-top:22px}#cart p{background:white;padding:10px;border-radius:8px}button:disabled{opacity:.5}
+
+
+/* Responsive and accessibility improvements */
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid #7aa7e8;
+  outline-offset: 2px;
+}
+button[disabled] { cursor: not-allowed; }
+input, textarea, select { min-width: 0; }
+textarea { resize: vertical; }
+.cards { align-items: stretch; }
+.product, .order { min-width: 0; overflow-wrap: anywhere; }
+.stats { flex-wrap: wrap; }
+.stats > div { min-width: 130px; }
+#upiQR { margin: 12px 0; }
+#upiQR img, #upiQR canvas { max-width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .top { gap: 10px; align-items: flex-start; }
+  .top h1 { font-size: 19px; }
+  .tabs { padding: 8px; gap: 6px; }
+  .tab, button { padding: 10px 11px; }
+  .page { padding: 10px; }
+  .row { flex-wrap: wrap; }
+  .row input { flex: 1 1 100%; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div { min-width: 0; }
+  .stats strong { font-size: 20px; }
+  .panel, .welcome { padding: 13px; }
+}

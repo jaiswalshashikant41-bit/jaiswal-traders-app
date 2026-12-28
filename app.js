@@ -18,6 +18,8 @@ let orders = [];
 let cart = [];
 let hindi = false;
 let ownerLoggedIn = false;
+let currentOrderId = null;
+let finalOrderAmount = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -28,6 +30,27 @@ function esc(s) {
 
 function money(n) {
   return "₹" + Number(n || 0).toFixed(2);
+}
+
+// Keep the customer estimate and saved order totals consistent.
+function calculateCartBill(items, deliveryCharge = 0) {
+  const subtotal = items.reduce((sum, item) =>
+    sum + Number(item.price || 0), 0
+  );
+  const gst = items.reduce((sum, item) => {
+    const lineTax = Number(item.price || 0) *
+      Number(item.gst_rate || 0) / 100;
+    return sum + Math.round((lineTax + Number.EPSILON) * 100) / 100;
+  }, 0);
+  const delivery = Math.round(
+    (Number(deliveryCharge || 0) + Number.EPSILON) * 100
+  ) / 100;
+  return {
+    subtotal: Math.round((subtotal + Number.EPSILON) * 100) / 100,
+    gst: Math.round((gst + Number.EPSILON) * 100) / 100,
+    delivery,
+    total: Math.round((subtotal + gst + delivery + Number.EPSILON) * 100) / 100
+  };
 }
 
 function message(error) {
@@ -79,6 +102,7 @@ function showOwner(yes) {
       const { error } = await db.auth.signOut();
       if (error) return message(error);
       showOwner(false);
+      await loadProducts();
     };
   }
 
@@ -118,9 +142,13 @@ async function login() {
 $("ownerLogin").onclick = login;
 
 async function loadProducts() {
+  const productColumns = ownerLoggedIn
+    ? "*"
+    : "id, name, brand, description, price, stock, active, hsn_code, gst_rate, hsn_verified";
+
   const { data, error } = await db
     .from("products")
-    .select("*")
+    .select(productColumns)
     .eq("active", true)
     .order("created_at", { ascending: false });
 
@@ -176,8 +204,11 @@ function render() {
         <h4>${esc(p.name)}</h4>
         <p>${esc(p.brand || "")}</p>
         <p><b>${money(p.price)}</b></p>
-        <p>Stock: ${Number(p.stock || 0)}</p>
-        <button class="primary" data-add="${esc(p.id)}">Add to cart</button>
+        <p>Stock available: ${Math.max(0, Number(p.stock || 0))}</p>
+        <button class="primary" data-add="${esc(p.id)}"
+          ${Number(p.stock || 0) <= 0 ? "disabled" : ""}>
+          ${Number(p.stock || 0) <= 0 ? "Out of stock" : "Add to cart"}
+        </button>
       </article>
     `).join("") || '<p class="hint">No products available.</p>';
 $("cart").innerHTML = cart.map((p, i) => `
@@ -187,26 +218,13 @@ $("cart").innerHTML = cart.map((p, i) => `
   </p>
 `).join("") || '<p class="hint">Your cart is empty.</p>';
   
-const productSubtotal = cart.reduce(
-  (sum, p) => sum + Number(p.price || 0), 0
-);
-
-const gstEstimate = cart.reduce(
-  (sum, p) => sum +
-    Number(p.price || 0) *
-    Number(p.gst_rate || 0) / 100,
-  0
-);
-
 const km = Number($("deliveryKm").value || 0);
-const deliveryEstimate = km * 50;
+const bill = calculateCartBill(cart, km > 0 ? km * 50 : 0);
 
-$("productSubtotal").textContent = money(productSubtotal);
-$("gstEstimate").textContent = money(gstEstimate);
-$("deliveryEstimate").textContent = money(deliveryEstimate);
-
-$("finalEstimate").textContent =
-  money(productSubtotal + gstEstimate + deliveryEstimate);
+$("productSubtotal").textContent = money(bill.subtotal);
+$("gstEstimate").textContent = money(bill.gst);
+$("deliveryEstimate").textContent = money(bill.delivery);
+$("finalEstimate").textContent = money(bill.total);
   $("ownerProducts").innerHTML = products.map(p => {
   const sellingPrice = Number(p.price || 0);
   const purchasePrice = Number(p.purchase_price || 0);
@@ -327,31 +345,13 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
 
 $("searchBtn").onclick = render;
 $("deliveryKm").addEventListener("input", () => {
-  const km = Number($("deliveryKm").value || 0);
-  const charge = km * 50;
-
-  const subtotal = cart.reduce(
-    (sum, p) => sum + Number(p.price || 0), 0
-  );
-
-  const cgstAmount = cart.reduce(
-  (sum, p) => sum +
-    Number(p.price || 0) *
-    Number(p.gst_rate || 0) / 200,
-  0
-);
-
-const sgstAmount = cgstAmount;
-
-const igstAmount = 0;
-
-const gstAmount = cgstAmount + sgstAmount;
-$("productSubtotal").textContent = money(subtotal);
-$("gstEstimate").textContent = money(gstAmount);
-$("deliveryEstimate").textContent = money(charge);
-
-$("finalEstimate").textContent =
-  money(subtotal + gstAmount + charge);
+  const rawKm = $("deliveryKm").value;
+  const km = rawKm === "" ? 0 : Number(rawKm);
+  const bill = calculateCartBill(cart, Number.isFinite(km) && km > 0 ? km * 50 : 0);
+  $("productSubtotal").textContent = money(bill.subtotal);
+  $("gstEstimate").textContent = money(bill.gst);
+  $("deliveryEstimate").textContent = money(bill.delivery);
+  $("finalEstimate").textContent = money(bill.total);
 });
 $("search").addEventListener("input", render);
 
@@ -362,14 +362,15 @@ $("catalogue").addEventListener("click", e => {
 
   const p = products.find(x => x.id === b.dataset.add);
   if (p) {
-    if (cart.length && Number(p.stock) <= 0) {
-      alert("This product is out of stock.");
+    const alreadyInCart = cart.filter(item => String(item.id) === String(p.id)).length;
+    const availableStock = Math.max(0, Number(p.stock || 0));
+    if (alreadyInCart >= availableStock) {
+      alert(availableStock <= 0
+        ? "This product is out of stock."
+        : "You have added all available stock of this product.");
       return;
     }
-    cart.push({
-  ...p,
-  purchase_price: Number(p.purchase_price || 0)
-});
+    cart.push({ ...p, purchase_price: Number(p.purchase_price || 0) });
     render();
   }
 });
@@ -420,7 +421,14 @@ $("addProduct").onclick = async () => {
     hsnData = result.data;
   }
 
-  const purchasePrice = Number($("pPurchasePrice").value || 0);
+  const purchasePrice = $("pPurchasePrice").value === ""
+    ? 0
+    : Number($("pPurchasePrice").value);
+
+  if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
+    alert("Enter a valid non-negative purchase price.");
+    return;
+  }
 
 const { error } = await db.from("products").insert({
   name,
@@ -737,7 +745,8 @@ if (savePayment) {
     const order = orders.find(o => o.id === id);
     if (!order) return;
 
-    const total = Number(order.total || 0) + charge;
+    const total = Number(order.total || 0) +
+      Number(order.gst_amount || 0) + charge;
 
     const { error } = await db.from("orders")
       .update({
@@ -825,31 +834,14 @@ if (!Number.isFinite(km) || km <= 0) {
   return;
 }
 
-const deliveryCharge = km * 50;
-
-const total = cart.reduce(
-  (s, p) => s + Number(p.price), 0
-);
-
-const gstAmount = cart.reduce(
-  (s, p) => s + (
-    Number(p.price) *
-    Number(p.gst_rate || 0) / 100
-  ), 0
-);
-
-const finalTotal = total + gstAmount + deliveryCharge;
-  const cgstAmount = Number((gstAmount / 2).toFixed(2));
+const deliveryCharge = Math.round((km * 50 + Number.EPSILON) * 100) / 100;
+const bill = calculateCartBill(cart, deliveryCharge);
+const total = bill.subtotal;
+const gstAmount = bill.gst;
+const finalTotal = bill.total;
+const cgstAmount = Number((gstAmount / 2).toFixed(2));
 const sgstAmount = Number((gstAmount - cgstAmount).toFixed(2));
 const igstAmount = 0;
-  alert(JSON.stringify(cart.map(p => ({
-  name: p.name,
-  purchase_price: p.purchase_price
-}))));
-  alert(JSON.stringify(cart.map(p => ({
-  name: p.name,
-  purchase_price: p.purchase_price
-}))));
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
@@ -859,7 +851,6 @@ const igstAmount = 0;
   name: p.name,
   brand: p.brand || "",
   price: Number(p.price),
-      purchase_price: Number(p.purchase_price || 0),
   hsn_code: p.hsn_code || null,
   gst_rate: Number(p.gst_rate || 0)
 })),
@@ -894,19 +885,25 @@ $("paymentAmount").textContent =
   $("custAddress").value = "";
   $("deliveryKm").value = "";
 $("deliveryEstimate").textContent = "₹0.00";
+  $("productSubtotal").textContent = "₹0.00";
+  $("gstEstimate").textContent = "₹0.00";
+  $("finalEstimate").textContent = "₹0.00";
 
   render();
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
 // Customer UPI payment
-let finalOrderAmount = null;
-
 async function updatePaymentAmount() {
   const choice = document.querySelector(
     'input[name="paymentChoice"]:checked'
   );
 
   if (!choice) return;
+
+  if (!currentOrderId || !Number.isFinite(finalOrderAmount) || finalOrderAmount <= 0) {
+    alert("Please submit an order before choosing a payment method.");
+    return;
+  }
 
   const amount = choice.value === "advance"
     ? Math.ceil(finalOrderAmount * 0.75 * 100) / 100
@@ -954,102 +951,165 @@ document.querySelectorAll(
   input.addEventListener("change", updatePaymentAmount);
 });
 
-// Customer order tracking
-$("trackOrderBtn").onclick = async () => {
-  const orderId = $("trackOrderId").value.trim();
-  const phone = $("trackPhone").value.trim();
+// Customer order history and tracking: require a verified Supabase phone session.
+let pendingHistoryPhone = null;
+let verifiedCustomerSession = null;
 
-  if (!orderId || !phone) {
-    alert("Enter your Order ID and mobile number.");
-    return;
+function normalizeIndiaPhone(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length === 10) return "+91" + digits;
+  if (digits.length === 12 && digits.startsWith("91")) return "+" + digits;
+  if (digits.length === 11 && digits.startsWith("0")) return "+91" + digits.slice(1);
+  return null;
+}
+
+function showHistoryAuthState(isSignedIn, phone = "") {
+  $("otpEntry").classList.toggle("hidden", isSignedIn || !pendingHistoryPhone);
+  $("sendHistoryOtpBtn").classList.toggle("hidden", isSignedIn);
+  $("historyPhone").disabled = isSignedIn;
+  $("signOutHistoryBtn").classList.toggle("hidden", !isSignedIn);
+  $("trackOwnOrder").classList.toggle("hidden", !isSignedIn);
+  if (isSignedIn) {
+    $("historyAuthStatus").textContent = `Verified mobile: ${phone || "signed in"}`;
   }
+}
 
-  $("trackingResult").textContent = "Checking order...";
-
-  const { data, error } = await db.rpc(
-    "track_customer_order",
-    {
-      p_order_id: orderId,
-      p_phone: phone
-    }
-  );
-
+async function loadMyOrderHistory() {
+  $("orderHistoryResult").textContent = "Loading your previous orders...";
+  const { data, error } = await db.rpc("get_my_order_history");
   if (error) {
-    $("trackingResult").textContent = "";
-    return message(error);
-  }
-
-  if (!data) {
-    $("trackingResult").textContent =
-      "Order not found. Please check your Order ID and mobile number.";
+    $("orderHistoryResult").textContent = "Could not load order history. Please contact the shop.";
+    console.error("get_my_order_history:", error);
     return;
   }
+  if (!Array.isArray(data) || data.length === 0) {
+    $("orderHistoryResult").innerHTML = '<p class="hint">No previous orders were found for this verified mobile number.</p>';
+    return;
+  }
+  $("orderHistoryResult").innerHTML = `
+    <h3>My Previous Orders</h3>
+    <div class="cards">
+      ${data.map(o => `
+        <div class="order">
+          <p><strong>Invoice:</strong> ${esc(o.invoice_number || "Pending")}</p>
+          <p><strong>Order ID:</strong> ${esc(o.order_id)}</p>
+          <p><strong>Status:</strong> ${esc(o.status || "Pending")}</p>
+          <p><strong>Payment:</strong> ${esc(o.payment_status || "Unpaid")}</p>
+          <p><strong>Total:</strong> ${money(o.total_amount)}</p>
+          <p><strong>Received:</strong> ${money(o.amount_received)}</p>
+          <p><strong>Date:</strong> ${esc(new Date(o.created_at).toLocaleString())}</p>
+        </div>
+      `).join("")}
+    </div>`;
+}
 
+$("sendHistoryOtpBtn").onclick = async () => {
+  const phone = normalizeIndiaPhone($("historyPhone").value);
+  if (!phone) {
+    $("historyAuthStatus").textContent = "Enter a valid 10-digit Indian mobile number.";
+    return;
+  }
+  $("historyAuthStatus").textContent = "Requesting OTP...";
+  const { error } = await db.auth.signInWithOtp({ phone });
+  if (error) {
+    $("historyAuthStatus").textContent = error.message;
+    return;
+  }
+  pendingHistoryPhone = phone;
+  $("historyPhone").value = phone;
+  $("otpEntry").classList.remove("hidden");
+  $("historyAuthStatus").textContent = "OTP requested. Enter the code configured for this test number.";
+};
+
+$("verifyHistoryOtpBtn").onclick = async () => {
+  const token = $("historyOtp").value.trim();
+  if (!pendingHistoryPhone || !/^\d{6}$/.test(token)) {
+    $("historyAuthStatus").textContent = "Enter the 6-digit OTP.";
+    return;
+  }
+  $("historyAuthStatus").textContent = "Verifying OTP...";
+  const { data, error } = await db.auth.verifyOtp({
+    phone: pendingHistoryPhone,
+    token,
+    type: "sms"
+  });
+  if (error) {
+    $("historyAuthStatus").textContent = error.message;
+    return;
+  }
+  verifiedCustomerSession = data.session;
+  const verifiedPhone = data.user?.phone || pendingHistoryPhone;
+  showHistoryAuthState(true, verifiedPhone);
+  $("historyOtp").value = "";
+  await loadMyOrderHistory();
+};
+
+$("signOutHistoryBtn").onclick = async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    $("historyAuthStatus").textContent = error.message;
+    return;
+  }
+  verifiedCustomerSession = null;
+  pendingHistoryPhone = null;
+  $("historyPhone").disabled = false;
+  $("historyPhone").value = "";
+  $("historyOtp").value = "";
+  $("otpEntry").classList.add("hidden");
+  $("sendHistoryOtpBtn").classList.remove("hidden");
+  $("signOutHistoryBtn").classList.add("hidden");
+  $("trackOwnOrder").classList.add("hidden");
+  $("historyAuthStatus").textContent = "You have signed out.";
+  $("orderHistoryResult").textContent = "";
+  $("trackingResult").textContent = "";
+};
+
+$("trackOrderBtn").onclick = async () => {
+  if (!verifiedCustomerSession) {
+    $("trackingResult").textContent = "Verify your mobile number first.";
+    return;
+  }
+  const orderId = $("trackOrderId").value.trim();
+  if (!orderId) {
+    $("trackingResult").textContent = "Enter your order ID.";
+    return;
+  }
+  $("trackingResult").textContent = "Checking order...";
+  const { data, error } = await db.rpc("get_my_order_history");
+  if (error) {
+    $("trackingResult").textContent = "Unable to check this order.";
+    console.error("Order tracking:", error);
+    return;
+  }
+  const order = (data || []).find(o => String(o.order_id).toLowerCase() === orderId.toLowerCase());
+  if (!order) {
+    $("trackingResult").textContent = "This order was not found under your verified mobile number.";
+    return;
+  }
   $("trackingResult").innerHTML = `
     <div class="panel">
       <h3>Order Details</h3>
-      <p>Order ID: ${esc(data.order_id)}</p>
-      <p>Status: <b>${esc(data.status)}</b></p>
-      <p>Payment: ${esc(data.payment_status)}</p>
-      <p>Final Bill: ${money(data.total_amount)}</p>
-      <p>Amount Received: ${money(data.amount_received)}</p>
-      <p>Remaining Balance: ${
-        money(Math.max(
-          0,
-          Number(data.total_amount || 0) -
-          Number(data.amount_received || 0)
-        ))
-      }</p>
-    </div>
-  `;
+      <p>Invoice: ${esc(order.invoice_number || "Pending")}</p>
+      <p>Order ID: ${esc(order.order_id)}</p>
+      <p>Status: <b>${esc(order.status || "Pending")}</b></p>
+      <p>Payment: ${esc(order.payment_status || "Unpaid")}</p>
+      <p>Final Bill: ${money(order.total_amount)}</p>
+      <p>Amount Received: ${money(order.amount_received)}</p>
+      <p>Remaining Balance: ${money(Math.max(0, Number(order.total_amount || 0) - Number(order.amount_received || 0)))}</p>
+    </div>`;
 };
-// Customer order history
-$("orderHistoryBtn").onclick = async () => {
-  const orderId = $("trackOrderId").value.trim();
-  const phone = $("trackPhone").value.trim();
 
-  if (!orderId || !phone) {
-    alert("Enter your Order ID and mobile number first.");
-    return;
-  }
+// Restore an existing verified session when the customer reopens the app.
+(async () => {
+  const { data, error } = await db.auth.getSession();
+  if (error || !data.session?.user?.phone) return;
+  verifiedCustomerSession = data.session;
+  pendingHistoryPhone = data.session.user.phone;
+  $("historyPhone").value = pendingHistoryPhone;
+  showHistoryAuthState(true, pendingHistoryPhone);
+  await loadMyOrderHistory();
+})();
 
-  $("orderHistoryResult").textContent = "Loading order history...";
-
-  const { data, error } = await db.rpc(
-    "get_customer_order_history",
-    {
-      p_order_id: orderId,
-      p_phone: phone
-    }
-  );
-
-  if (error) {
-    $("orderHistoryResult").textContent = "";
-    return message(error);
-  }
-
-  if (!data) {
-    $("orderHistoryResult").textContent =
-      "Verification failed. Check your Order ID and mobile number.";
-    return;
-  }
-
-  $("orderHistoryResult").innerHTML = `
-    <div class="panel">
-      <h3>My Previous Orders</h3>
-      ${data.map(o => `
-        <div class="order">
-          <p>Order ID: ${esc(o.order_id)}</p>
-          <p>Status: ${esc(o.status)}</p>
-          <p>Payment: ${esc(o.payment_status || "Unpaid")}</p>
-          <p>Total: ${money(o.total_amount)}</p>
-          <p>Received: ${money(o.amount_received)}</p>
-          <p>Date: ${esc(new Date(o.created_at).toLocaleString())}</p>
-        </div>
-      `).join("")}
-    </div>
-  `;
-};
 // HSN and GST management
 
 async function loadHsn() {
@@ -1279,6 +1339,7 @@ async function startApp() {
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     showOwner(false);
+    loadProducts();
   }
 });
 

@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#173b67">
   <meta name="description" content="Jaiswal Traders paint shop">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
+  <link rel="icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <title>Jaiswal Traders</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -67,35 +67,30 @@
 </div>
         <button id="placeOrder" class="primary">Send order request</button>
         
-<div class="panel">
-  <h3>Track Your Order</h3>
-
-  <label>Order ID
-    <input
-      id="trackOrderId"
-      type="text"
-      placeholder="Enter your order ID"
-    >
+<div class="panel" id="customerOrdersPanel">
+  <h3>My Orders</h3>
+  <p class="hint">Verify your mobile number with an OTP to see all orders placed using that number.</p>
+  <label>Mobile number
+    <input id="historyPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210">
   </label>
-
-  <label>Mobile Number
-    <input
-      id="trackPhone"
-      type="tel"
-      placeholder="Enter your mobile number"
-    >
-  </label>
-
-  <button id="trackOrderBtn" class="primary">
-    Track Order
-  </button>
-
-  <div id="trackingResult"></div>
-  <button id="orderHistoryBtn" class="primary">
-  View My Order History
-</button>
-
-<div id="orderHistoryResult"></div>
+  <button id="sendHistoryOtpBtn" class="primary" type="button">Send OTP</button>
+  <div id="otpEntry" class="hidden">
+    <label>6-digit OTP
+      <input id="historyOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP">
+    </label>
+    <button id="verifyHistoryOtpBtn" class="primary" type="button">Verify OTP</button>
+  </div>
+  <button id="signOutHistoryBtn" class="outline hidden" type="button">Sign out</button>
+  <p id="historyAuthStatus" class="hint" role="status" aria-live="polite"></p>
+  <div id="orderHistoryResult"></div>
+  <div id="trackOwnOrder" class="hidden">
+    <h3>Track a specific order</h3>
+    <label>Order ID
+      <input id="trackOrderId" type="text" placeholder="Enter your order ID">
+    </label>
+    <button id="trackOrderBtn" class="primary" type="button">Track Order</button>
+    <div id="trackingResult"></div>
+  </div>
 </div>
         
         <div id="paymentSection" class="panel hidden">
@@ -119,11 +114,11 @@
     <div id="upiQR"></div>
   </div>
         </div>
-        <p class="hint">This starter version saves data on this device only. Online ordering across devices needs a secure cloud database and payment integration.</p>
+        <p class="hint">Order requests are saved to the shop database. UPI payment is initiated on your device; the shop must independently verify receipt before marking an order paid.</p>
       </div>
     </section>
     <section id="owner" class="page hidden">
-      <div class="panel warning"><strong>Owner workspace</strong><p>Demo only: this screen is not password-protected yet. Do not enter confidential business or customer data until secure owner login is added.</p></div>
+      <div class="panel"><strong>Owner workspace</strong><p>Sign in with your Supabase owner account to manage products, orders and shop records.</p></div>
       <h2>Shop management</h2>
       <h2>Sales Dashboard</h2>
 
@@ -254,7 +249,6 @@
   <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
   
   
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261228"></script>
+<script src="app.js?v=20261229"></script>
 </body>
 </html>
