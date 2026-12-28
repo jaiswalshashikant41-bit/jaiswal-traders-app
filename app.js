@@ -846,6 +846,10 @@ const igstAmount = 0;
   name: p.name,
   purchase_price: p.purchase_price
 }))));
+  alert(JSON.stringify(cart.map(p => ({
+  name: p.name,
+  purchase_price: p.purchase_price
+}))));
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
