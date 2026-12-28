@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
@@ -169,9 +168,10 @@ async function loadOrders() {
   if (error) return message(error);
 
   orders = data || [];
-render();
-await loadSalesSummary();
+  render();
+  await loadSalesSummary();
 }
+
 async function loadSalesSummary() {
   if (!ownerLoggedIn) return;
 
@@ -194,6 +194,7 @@ async function loadSalesSummary() {
   $("acceptedOrders").textContent = data.accepted_orders;
   $("rejectedOrders").textContent = data.rejected_orders;
 }
+
 function render() {
   const q = ($("search").value || "").toLowerCase();
 
@@ -211,21 +212,22 @@ function render() {
         </button>
       </article>
     `).join("") || '<p class="hint">No products available.</p>';
-$("cart").innerHTML = cart.map((p, i) => `
-  <p>
-    ${esc(p.name)} — ${money(p.price)}
-    <button class="outline" data-remove="${i}">Remove</button>
-  </p>
-`).join("") || '<p class="hint">Your cart is empty.</p>';
-  
-const km = Number($("deliveryKm").value || 0);
-const bill = calculateCartBill(cart, km > 0 ? km * 50 : 0);
 
-$("productSubtotal").textContent = money(bill.subtotal);
-$("gstEstimate").textContent = money(bill.gst);
-$("deliveryEstimate").textContent = money(bill.delivery);
-$("finalEstimate").textContent = money(bill.total);
-  $("ownerProducts").innerHTML = products.map(p => {
+  $("cart").innerHTML = cart.map((p, i) => `
+    <p>
+      ${esc(p.name)} — ${money(p.price)}
+      <button class="outline" data-remove="${i}">Remove</button>
+    </p>
+  `).join("") || '<p class="hint">Your cart is empty.</p>';
+
+  const km = Number($("deliveryKm").value || 0);
+  const bill = calculateCartBill(cart, km > 0 ? km * 50 : 0);
+
+  $("productSubtotal").textContent = money(bill.subtotal);
+  $("gstEstimate").textContent = money(bill.gst);
+  $("deliveryEstimate").textContent = money(bill.delivery);
+  $("finalEstimate").textContent = money(bill.total);
+    $("ownerProducts").innerHTML = products.map(p => {
   const sellingPrice = Number(p.price || 0);
   const purchasePrice = Number(p.purchase_price || 0);
   const stock = Number(p.stock || 0);
@@ -337,7 +339,7 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
 ` : ""}
   </div>
 `).join("") || '<p class="hint">No order requests yet.</p>';
-  
+
 
   $("productCount").textContent = products.length;
   $("orderCount").textContent = orders.length;
@@ -383,7 +385,6 @@ $("cart").addEventListener("click", e => {
   cart.splice(Number(b.dataset.remove), 1);
   render();
 });
-
 // Save a new product
 
 // Save a new product with HSN and GST
@@ -445,21 +446,23 @@ const { error } = await db.from("products").insert({
 });
 
 if (error) return message(error);
-    [
-    "pName",
-    "pBrand",
-    "pDescription",
-    "pPrice",
-    "pPurchasePrice",
-    "pStock"
-  ].forEach(id => $(id).value = "");
 
-  $("pHsn").value = "";
+[
+  "pName",
+  "pBrand",
+  "pDescription",
+  "pPrice",
+  "pPurchasePrice",
+  "pStock"
+].forEach(id => $(id).value = "");
 
-  await loadProducts();
+$("pHsn").value = "";
 
-  alert("Product saved successfully.");
+await loadProducts();
+
+alert("Product saved successfully.");
 };
+
 // Delete product
 $("ownerProducts").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
@@ -476,12 +479,8 @@ $("ownerProducts").addEventListener("click", async e => {
   await loadProducts();
 });
 
-
 // Accept, reject and set delivery charge
 $("orders").addEventListener("click", async e => {
-  
-    
-
   const invoiceButton = e.target.closest("[data-invoice]");
 
   if (invoiceButton) {
@@ -617,7 +616,7 @@ $("orders").addEventListener("click", async e => {
       ["Delivery Charge", order.delivery_charge],
       ["FINAL PAYABLE", order.total_amount || order.total],
       ["Amount Received", order.amount_received],
-      ["Remaining Balance",
+            ["Remaining Balance",
         Math.max(
           0,
           Number(order.total_amount || order.total || 0) -
@@ -677,56 +676,56 @@ $("orders").addEventListener("click", async e => {
     doc.save("Jaiswal-Traders-" + order.id + ".pdf");
     return;
   }
-  
-    
+
   const accept = e.target.closest("[data-accept]");
   const reject = e.target.closest("[data-reject]");
 
   if (!ownerLoggedIn) return;
 
-  // Save delivery charge
   // Verify and save customer payment
-const savePayment = e.target.closest("[data-save-payment]");
+  const savePayment = e.target.closest("[data-save-payment]");
 
-if (savePayment) {
-  const id = savePayment.dataset.savePayment;
+  if (savePayment) {
+    const id = savePayment.dataset.savePayment;
 
-  const input = document.querySelector(
-    `[data-payment-input="${id}"]`
-  );
+    const input = document.querySelector(
+      `[data-payment-input="${id}"]`
+    );
 
-  const received = Number(input.value);
-  const order = orders.find(o => o.id === id);
+    const received = Number(input.value);
+    const order = orders.find(o => o.id === id);
 
-  if (!order || !Number.isFinite(received) || received < 0) {
-    alert("Enter a valid payment amount.");
+    if (!order || !Number.isFinite(received) || received < 0) {
+      alert("Enter a valid payment amount.");
+      return;
+    }
+
+    const bill = Number(order.total_amount || order.total || 0);
+
+    if (received > bill) {
+      alert("Received amount cannot exceed the final bill.");
+      return;
+    }
+
+    const paymentStatus =
+      received === 0 ? "Unpaid" :
+      received < bill ? "Partially Paid" : "Paid";
+
+    const { error } = await db.from("orders")
+      .update({
+        amount_received: received,
+        payment_status: paymentStatus
+      })
+      .eq("id", id);
+
+    if (error) return message(error);
+
+    await loadOrders();
+    alert("Verified payment amount saved successfully.");
     return;
   }
 
-  const bill = Number(order.total_amount || order.total || 0);
-
-  if (received > bill) {
-    alert("Received amount cannot exceed the final bill.");
-    return;
-  }
-
-  const paymentStatus =
-    received === 0 ? "Unpaid" :
-    received < bill ? "Partially Paid" : "Paid";
-
-  const { error } = await db.from("orders")
-    .update({
-      amount_received: received,
-      payment_status: paymentStatus
-    })
-    .eq("id", id);
-
-  if (error) return message(error);
-
-  await loadOrders();
-  alert("Verified payment amount saved successfully.");
-  return;
-}
+  // Save delivery charge
   const saveCharge = e.target.closest("[data-save-charge]");
 
   if (saveCharge) {
@@ -773,49 +772,46 @@ if (savePayment) {
 
   let error;
 
-if (accept) {
-  const result = await db.rpc(
-    "accept_order_and_reduce_stock",
-    { p_order_id: id }
-  );
-  error = result.error;
-} else {
-  const order = orders.find(o => o.id === id);
-
-  if (!order) {
-    alert("Order not found.");
-    return;
-  }
-
-  if (order.status === "Accepted") {
+  if (accept) {
     const result = await db.rpc(
-      "reject_order_and_restore_stock",
+      "accept_order_and_reduce_stock",
       { p_order_id: id }
     );
     error = result.error;
   } else {
-    const result = await db.from("orders")
-      .update({ status: "Rejected" })
-      .eq("id", id);
-    error = result.error;
+    const order = orders.find(o => o.id === id);
+
+    if (!order) {
+      alert("Order not found.");
+      return;
+    }
+
+    if (order.status === "Accepted") {
+      const result = await db.rpc(
+        "reject_order_and_restore_stock",
+        { p_order_id: id }
+      );
+      error = result.error;
+    } else {
+      const result = await db.from("orders")
+        .update({ status: "Rejected" })
+        .eq("id", id);
+      error = result.error;
+    }
   }
-}
 
-if (error) return message(error);
+  if (error) return message(error);
 
-await loadProducts();
-await loadOrders();
+  await loadProducts();
+  await loadOrders();
 
-alert("Order " + status + " successfully.");
+  alert("Order " + status + " successfully.");
 });
-
-
 // Place customer order
 $("placeOrder").onclick = async () => {
   const name = $("custName").value.trim();
   const phone = $("custPhone").value.trim();
   const address = $("custAddress").value.trim();
-  
 
   if (!cart.length) {
     alert("Please add a product to your cart.");
@@ -829,62 +825,63 @@ $("placeOrder").onclick = async () => {
 
   const km = Number($("deliveryKm").value);
 
-if (!Number.isFinite(km) || km <= 0) {
-  alert("Please enter a valid delivery distance in kilometres.");
-  return;
-}
+  if (!Number.isFinite(km) || km <= 0) {
+    alert("Please enter a valid delivery distance in kilometres.");
+    return;
+  }
 
-const deliveryCharge = Math.round((km * 50 + Number.EPSILON) * 100) / 100;
-const bill = calculateCartBill(cart, deliveryCharge);
-const total = bill.subtotal;
-const gstAmount = bill.gst;
-const finalTotal = bill.total;
-const cgstAmount = Number((gstAmount / 2).toFixed(2));
-const sgstAmount = Number((gstAmount - cgstAmount).toFixed(2));
-const igstAmount = 0;
+  const deliveryCharge = Math.round((km * 50 + Number.EPSILON) * 100) / 100;
+  const bill = calculateCartBill(cart, deliveryCharge);
+  const total = bill.subtotal;
+  const gstAmount = bill.gst;
+  const finalTotal = bill.total;
+  const cgstAmount = Number((gstAmount / 2).toFixed(2));
+  const sgstAmount = Number((gstAmount - cgstAmount).toFixed(2));
+  const igstAmount = 0;
+
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
     address,
     items: cart.map(p => ({
-  id: p.id,
-  name: p.name,
-  brand: p.brand || "",
-  price: Number(p.price),
-  hsn_code: p.hsn_code || null,
-  gst_rate: Number(p.gst_rate || 0)
-})),
-        total,
-gst_amount: Number(gstAmount.toFixed(2)),
-cgst_amount: Number(cgstAmount.toFixed(2)),
-sgst_amount: Number(sgstAmount.toFixed(2)),
-igst_amount: Number(igstAmount.toFixed(2)),
-delivery_km: km,
-delivery_charge: deliveryCharge,
-total_amount: Number(finalTotal.toFixed(2)),
+      id: p.id,
+      name: p.name,
+      brand: p.brand || "",
+      price: Number(p.price),
+      hsn_code: p.hsn_code || null,
+      gst_rate: Number(p.gst_rate || 0)
+    })),
+    total,
+    gst_amount: Number(gstAmount.toFixed(2)),
+    cgst_amount: Number(cgstAmount.toFixed(2)),
+    sgst_amount: Number(sgstAmount.toFixed(2)),
+    igst_amount: Number(igstAmount.toFixed(2)),
+    delivery_km: km,
+    delivery_charge: deliveryCharge,
+    total_amount: Number(finalTotal.toFixed(2)),
     status: "Pending"
-      }).select().single();
-  
+  }).select().single();
 
   if (error) return message(error);
-currentOrderId = savedOrder.id;
+
+  currentOrderId = savedOrder.id;
   finalOrderAmount = finalTotal;
 
-$("paymentSection").classList.remove("hidden");
+  $("paymentSection").classList.remove("hidden");
 
-document.querySelectorAll(
-  'input[name="paymentChoice"]'
-).forEach(input => input.checked = false);
+  document.querySelectorAll(
+    'input[name="paymentChoice"]'
+  ).forEach(input => input.checked = false);
 
-$("paymentAmount").textContent =
-  "₹" + finalOrderAmount.toFixed(2);
+  $("paymentAmount").textContent =
+    "₹" + finalOrderAmount.toFixed(2);
 
   cart = [];
   $("custName").value = "";
   $("custPhone").value = "";
   $("custAddress").value = "";
   $("deliveryKm").value = "";
-$("deliveryEstimate").textContent = "₹0.00";
+  $("deliveryEstimate").textContent = "₹0.00";
   $("productSubtotal").textContent = "₹0.00";
   $("gstEstimate").textContent = "₹0.00";
   $("finalEstimate").textContent = "₹0.00";
@@ -892,6 +889,7 @@ $("deliveryEstimate").textContent = "₹0.00";
   render();
   alert("Order submitted successfully. The shop will contact you to confirm delivery and payment.");
 };
+
 // Customer UPI payment
 async function updatePaymentAmount() {
   const choice = document.querySelector(
@@ -910,20 +908,22 @@ async function updatePaymentAmount() {
     : finalOrderAmount;
 
   $("paymentAmount").textContent = "₹" + amount.toFixed(2);
-  const { error } = await db.from("orders")
-  .update({
-    payment_method: choice.value === "full"
-      ? "Full UPI"
-      : "75% UPI + 25% COD",
-    advance_amount: amount,
-    payment_status: "Unpaid"
-  })
-  .eq("id", currentOrderId);
 
-if (error) {
-  message(error);
-  return;
-}
+  const { error } = await db.from("orders")
+    .update({
+      payment_method: choice.value === "full"
+        ? "Full UPI"
+        : "75% UPI + 25% COD",
+      advance_amount: amount,
+      payment_status: "Unpaid"
+    })
+    .eq("id", currentOrderId);
+
+  if (error) {
+    message(error);
+    return;
+  }
+
   $("upiQR").innerHTML = "";
 
   const upiLink =
@@ -1000,6 +1000,7 @@ $("trackOrderBtn").onclick = async () => {
     </div>
   `;
 };
+
 // Customer order history
 $("orderHistoryBtn").onclick = async () => {
   const orderId = $("trackOrderId").value.trim();
@@ -1052,10 +1053,9 @@ $("orderHistoryBtn").onclick = async () => {
 async function loadHsn() {
   const list = $("hsnList");
   const dropdown = $("pHsn");
+
   if (list) list.textContent = "Loading HSN records...";
 
-  // Fetch without an active filter first. This avoids hiding valid rows if
-  // older records have NULL active values or inconsistent boolean storage.
   const { data, error } = await db
     .from("hsn_master")
     .select("id, hsn_code, description, gst_rate, verified, active")
@@ -1075,6 +1075,7 @@ async function loadHsn() {
   const verifiedRecords = records.filter(h =>
     h.verified === true || h.verified === "true" || h.verified === 1
   );
+
   if (dropdown) {
     dropdown.innerHTML = '<option value="">Select verified HSN</option>' +
       verifiedRecords.map(h => `
@@ -1083,9 +1084,11 @@ async function loadHsn() {
         </option>
       `).join("");
   }
+
   if (list && records.length === 0) {
     list.textContent = "No active HSN records returned by Supabase. Check the table and SELECT policy.";
   }
+
   if (verifiedRecords.length === 0 && records.length > 0) {
     console.warn("HSN rows loaded, but none are marked verified:", records);
   }
@@ -1094,9 +1097,11 @@ async function loadHsn() {
 function renderHsnList() {
   const records = window.hsnRecords || [];
   const q = ($("hsnSearch")?.value || "").trim().toLowerCase();
+
   const visible = records.filter(h =>
     `${h.hsn_code || ""} ${h.description || ""}`.toLowerCase().includes(q)
   );
+
   $("hsnList").innerHTML = visible.map(h => `
     <div class="order">
       <b>HSN: ${esc(h.hsn_code)}</b>
@@ -1108,6 +1113,7 @@ function renderHsnList() {
 }
 
 $("hsnSearch").addEventListener("input", renderHsnList);
+
 $("refreshHsn").onclick = async () => {
   if (!ownerLoggedIn) return alert("Please login first.");
   await loadHsn();
@@ -1116,75 +1122,147 @@ $("refreshHsn").onclick = async () => {
 function parseHsnCsv(text) {
   const rows = [];
   let row = [], cell = "", quoted = false;
+
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (c === '"' && quoted && text[i + 1] === '"') { cell += '"'; i++; }
-    else if (c === '"') quoted = !quoted;
-    else if (c === "," && !quoted) { row.push(cell.trim()); cell = ""; }
-    else if ((c === "\n" || c === "\r") && !quoted) {
+
+    if (c === '"' && quoted && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (c === '"') {
+      quoted = !quoted;
+    } else if (c === "," && !quoted) {
+      row.push(cell.trim());
+      cell = "";
+    } else if ((c === "\n" || c === "\r") && !quoted) {
       if (c === "\r" && text[i + 1] === "\n") i++;
       row.push(cell.trim());
       if (row.some(v => v !== "")) rows.push(row);
-      row = []; cell = "";
-    } else cell += c;
+      row = [];
+      cell = "";
+    } else {
+      cell += c;
+    }
   }
+
   row.push(cell.trim());
   if (row.some(v => v !== "")) rows.push(row);
   if (rows.length < 2) return [];
-  const headers = rows.shift().map(h => h.toLowerCase().replace(/[\s-]+/g, "_") );
-  return rows.map(values => Object.fromEntries(headers.map((h, i) => [h, values[i] || ""])));
+
+  const headers = rows.shift().map(h =>
+    h.toLowerCase().replace(/[\s-]+/g, "_")
+  );
+
+  return rows.map(values =>
+    Object.fromEntries(headers.map((h, i) => [h, values[i] || ""]))
+  );
 }
 
 function normalizeHsnRow(row) {
-  const hsn_code = String(row.hsn_code ?? row.hsn ?? row.code ?? "").trim();
-  const description = String(row.description ?? row.desc ?? "").trim();
+  const hsn_code = String(
+    row.hsn_code ?? row.hsn ?? row.code ?? ""
+  ).trim();
+
+  const description = String(
+    row.description ?? row.desc ?? ""
+  ).trim();
+
   const gstRaw = row.gst_rate ?? row.gst ?? row.tax_rate ?? 18;
   const gst_rate = Number(String(gstRaw).replace(/%/g, "").trim());
+
   const verifiedRaw = row.verified;
-  const verified = verifiedRaw === true || ["true", "yes", "1", "verified"].includes(String(verifiedRaw).toLowerCase());
-  if (!/^[0-9]{4,8}$/.test(hsn_code) || !description || !Number.isFinite(gst_rate) || gst_rate < 0 || gst_rate > 100) return null;
+
+  const verified = verifiedRaw === true ||
+    ["true", "yes", "1", "verified"].includes(
+      String(verifiedRaw).toLowerCase()
+    );
+
+  if (
+    !/^[0-9]{4,8}$/.test(hsn_code) ||
+    !description ||
+    !Number.isFinite(gst_rate) ||
+    gst_rate < 0 ||
+    gst_rate > 100
+  ) return null;
+
   return { hsn_code, description, gst_rate, verified, active: true };
 }
 
 async function saveHsnWithoutDuplicate(record) {
-  const found = await db.from("hsn_master").select("id").eq("hsn_code", record.hsn_code).limit(1);
+  const found = await db.from("hsn_master")
+    .select("id")
+    .eq("hsn_code", record.hsn_code)
+    .limit(1);
+
   if (found.error) throw found.error;
+
   if (found.data?.length) {
-    const updated = await db.from("hsn_master").update({
-      description: record.description, gst_rate: record.gst_rate,
-      verified: record.verified, active: true
-    }).eq("id", found.data[0].id);
+    const updated = await db.from("hsn_master")
+      .update({
+        description: record.description,
+        gst_rate: record.gst_rate,
+        verified: record.verified,
+        active: true
+      })
+      .eq("id", found.data[0].id);
+
     if (updated.error) throw updated.error;
     return "updated";
   }
+
   const inserted = await db.from("hsn_master").insert(record);
+
   if (inserted.error) throw inserted.error;
   return "inserted";
 }
 
 $("importHsn").onclick = async () => {
   if (!ownerLoggedIn) return alert("Please login first.");
+
   const file = $("hsnImportFile").files[0];
+
   if (!file) return alert("Please select a CSV or JSON file.");
+
   try {
     const content = await file.text();
     let raw;
+
     if (file.name.toLowerCase().endsWith(".json")) {
       const parsed = JSON.parse(content);
-      raw = Array.isArray(parsed) ? parsed : (parsed.records || parsed.hsn || []);
-    } else raw = parseHsnCsv(content);
-    if (!Array.isArray(raw) || !raw.length) throw new Error("No HSN rows found. Check the file format.");
+      raw = Array.isArray(parsed)
+        ? parsed
+        : (parsed.records || parsed.hsn || []);
+    } else {
+      raw = parseHsnCsv(content);
+    }
+
+    if (!Array.isArray(raw) || !raw.length) {
+      throw new Error("No HSN rows found. Check the file format.");
+    }
+
     let inserted = 0, updated = 0, skipped = 0;
+
     for (const item of raw) {
       const record = normalizeHsnRow(item || {});
-      if (!record) { skipped++; continue; }
+
+      if (!record) {
+        skipped++;
+        continue;
+      }
+
       const result = await saveHsnWithoutDuplicate(record);
-      if (result === "inserted") inserted++; else updated++;
+
+      if (result === "inserted") inserted++;
+      else updated++;
     }
+
     await loadHsn();
+
     alert(`HSN import complete. Added: ${inserted}, updated: ${updated}, skipped: ${skipped}.`);
     $("hsnImportFile").value = "";
-  } catch (err) { message(err); }
+  } catch (err) {
+    message(err);
+  }
 };
 
 $("addHsn").onclick = async () => {
@@ -1193,16 +1271,28 @@ $("addHsn").onclick = async () => {
   const gst_rate = Number($("hsnGstRate").value);
   const verified = $("hsnVerified").checked;
 
-  if (!/^[0-9]{4,8}$/.test(hsn_code) ||
-      !description || !Number.isFinite(gst_rate) ||
-      gst_rate < 0 || gst_rate > 100) {
+  if (
+    !/^[0-9]{4,8}$/.test(hsn_code) ||
+    !description ||
+    !Number.isFinite(gst_rate) ||
+    gst_rate < 0 ||
+    gst_rate > 100
+  ) {
     alert("Enter a valid HSN code, description and GST rate.");
     return;
   }
 
   try {
-    await saveHsnWithoutDuplicate({ hsn_code, description, gst_rate, verified, active: true });
-  } catch (error) { return message(error); }
+    await saveHsnWithoutDuplicate({
+      hsn_code,
+      description,
+      gst_rate,
+      verified,
+      active: true
+    });
+  } catch (error) {
+    return message(error);
+  }
 
   $("hsnCode").value = "";
   $("hsnDescription").value = "";
@@ -1212,6 +1302,7 @@ $("addHsn").onclick = async () => {
   await loadHsn();
   alert("HSN record saved successfully.");
 };
+
 // Export currently loaded shop data
 $("exportData").onclick = () => {
   if (!ownerLoggedIn) return alert("Please login first.");
@@ -1231,10 +1322,13 @@ $("exportData").onclick = () => {
 // Hindi / English
 $("langBtn").onclick = () => {
   hindi = !hindi;
+
   $("langBtn").textContent = hindi ? "English" : "हिन्दी";
+
   $("welcomeTitle").textContent = hindi
     ? "जायसवाल ट्रेडर्स में आपका स्वागत है"
     : "Welcome to Jaiswal Traders";
+
   $("welcomeText").textContent = hindi
     ? "उत्पाद देखें और ऑर्डर अनुरोध भेजें।"
     : "Browse products and send your order request.";
@@ -1280,9 +1374,11 @@ db.auth.onAuthStateChange((event, session) => {
   }
 });
 
-if ("serviceWorker" in navigator &&
-    location.protocol.startsWith("http")) {
+if (
+  "serviceWorker" in navigator &&
+  location.protocol.startsWith("http")
+) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
-startApp();
 
+startApp();
