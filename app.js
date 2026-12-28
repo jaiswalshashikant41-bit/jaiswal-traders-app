@@ -365,7 +365,10 @@ $("catalogue").addEventListener("click", e => {
       alert("This product is out of stock.");
       return;
     }
-    cart.push(p);
+    cart.push({
+  ...p,
+  purchase_price: Number(p.purchase_price || 0)
+});
     render();
   }
 });
