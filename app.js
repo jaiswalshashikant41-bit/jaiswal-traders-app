@@ -666,7 +666,7 @@ doc.setFont("helvetica", "normal");
 doc.setFontSize(10);
 
 // Customer signature
-doc.line(20, 100, 85, 75);
+doc.line(20, 230, 85, 230);
 doc.text("Customer's Signature", 52, 108, {
   align: "center"
 });
@@ -677,7 +677,7 @@ doc.text("For JAISWAL TRADERS", 157, 75, {
   align: "center"
 });
 
-doc.line(125, 100, 190, 100);
+doc.line(125, 230, 190, 230);
 
 doc.setFont("helvetica", "normal");
 doc.text("Authorized Signatory", 157, 108, {
