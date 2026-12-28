@@ -401,7 +401,6 @@ $("addProduct").onclick = async () => {
     hsnData = result.data;
   }
 
-  const { error } = await db.from("products").insert({
   const purchasePrice = Number($("pPurchasePrice").value || 0);
 
 const { error } = await db.from("products").insert({
