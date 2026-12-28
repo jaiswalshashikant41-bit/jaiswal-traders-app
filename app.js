@@ -421,6 +421,26 @@ $("ownerProducts").addEventListener("click", async e => {
 
 // Accept, reject and set delivery charge
 $("orders").addEventListener("click", async e => {
+    const invoiceButton = e.target.closest("[data-invoice]");
+
+  if (invoiceButton) {
+    const order = orders.find(
+      o => String(o.id) === String(invoiceButton.dataset.invoice)
+    );
+
+    if (!order) {
+      alert("Order not found.");
+      return;
+    }
+
+    if (!window.jspdf) {
+      alert("PDF library not loaded. Refresh the app.");
+      return;
+    }
+
+    alert("Invoice button is working!");
+    return;
+  }
   const accept = e.target.closest("[data-accept]");
   const reject = e.target.closest("[data-reject]");
 
