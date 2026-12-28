@@ -140,7 +140,8 @@ async function loadOrders() {
   if (error) return message(error);
 
   orders = data || [];
-  render();
+render();
+await loadSalesSummary();
 }
 async function loadSalesSummary() {
   if (!ownerLoggedIn) return;
