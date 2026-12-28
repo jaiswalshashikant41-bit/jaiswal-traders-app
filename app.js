@@ -1,4 +1,4 @@
-alert("APP.JS LOADED");
+
 const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
