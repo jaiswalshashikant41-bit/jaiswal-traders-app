@@ -130,10 +130,11 @@
         <h3>Add product</h3>
         <label>Product name <input id="pName" placeholder="e.g. Apex Shyne"></label>
         <label>Brand <input id="pBrand" placeholder="e.g. Asian Paints"></label>
-        <label>HSN and GST classification
-  <select id="pHsn">
-    <option value="">Select verified HSN</option>
-  </select>
+        <label>Product description
+  <input
+    id="pDescription"
+    placeholder="e.g. Water-based interior wall emulsion"
+  >
         </label>
         <label>Price (₹) <input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></label>
         <label>Stock quantity <input id="pStock" type="number" min="0" step="1" placeholder="0"></label>
@@ -152,7 +153,11 @@
       placeholder="Product classification">
   </label>
 
-
+  <label>HSN and GST classification
+    <select id="pHsn">
+      <option value="">Select verified HSN</option>
+    </select>
+  </label>
 
   <p id="hsnSuggestion" class="hint">
     HSN suggestions will appear here.
@@ -172,7 +177,17 @@
   </label>
 
   <button id="addHsn" class="primary">Save HSN</button>
-
+  <hr>
+  <h4>Bulk import HSN records</h4>
+  <p class="hint">Upload a CSV or JSON file. Required fields: hsn_code and description. Optional: gst_rate, verified.</p>
+  <label>CSV / JSON file
+    <input id="hsnImportFile" type="file" accept=".csv,.json,text/csv,application/json">
+  </label>
+  <button id="importHsn" class="primary" type="button">Import HSN file</button>
+  <button id="refreshHsn" class="outline" type="button">Refresh HSN records</button>
+  <label>Search HSN code or description
+    <input id="hsnSearch" type="search" placeholder="Search HSN records">
+  </label>
   <div id="hsnList"></div>
 </div>
       <h3>Products</h3><div id="ownerProducts"></div>

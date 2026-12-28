@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
@@ -211,7 +210,6 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
     GST: ${Number(x.gst_rate || 0)}%
   </p>
 `).join("")}
-alert("Dropdown options: " + $("pHsn").options.length);
 
 <p>CGST: ${money(o.cgst_amount || 0)}</p>
 <p>SGST: ${money(o.sgst_amount || 0)}</p>
@@ -418,274 +416,6 @@ $("ownerProducts").addEventListener("click", async e => {
   if (error) return message(error);
 
   await loadProducts();
-});
-
-
-
-// Professional A4 GST Bill PDF
-$("orders").addEventListener("click", e => {
-  const button = e.target.closest("[data-invoice]");
-  if (!button) return;
-
-  if (!window.jspdf) {
-    alert("PDF library not loaded. Refresh the app.");
-    return;
-  }
-
-  const order = orders.find(
-    o => String(o.id) === String(button.dataset.invoice)
-  );
-
-  if (!order) {
-    alert("Order not found.");
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF("p", "mm", "a4");
-
-  const pageWidth = 210;
-  const margin = 15;
-  let y = 15;
-
-  const money = value =>
-    "Rs. " + Number(value || 0).toFixed(2);
-
-  // Header
-  doc.setFillColor(23, 59, 103);
-  doc.rect(0, 0, pageWidth, 42, "F");
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(23);
-  doc.text("JAISWAL TRADERS", pageWidth / 2, 16, {
-    align: "center"
-  });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text("Sindhora Bazar, Varanasi, UP - 221208",
-    pageWidth / 2, 24, { align: "center" });
-  doc.text("GSTIN: 09BBQPJ7679Q1Z9",
-    pageWidth / 2, 30, { align: "center" });
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text("PROVISIONAL GST BILL",
-    pageWidth / 2, 38, { align: "center" });
-
-  y = 52;
-  doc.setTextColor(0, 0, 0);
-
-  // Order details
-  doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
-  doc.text("BILL DETAILS", margin, y);
-  y += 7;
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-
-  const details = [
-    ["Invoice No", order.invoice_number || "Not assigned"],
-["Order ID", order.id],
-    ["Date", order.created_at
-      ? new Date(order.created_at).toLocaleDateString("en-IN")
-      : "-"],
-    ["Customer", order.customer_name || "-"],
-    ["Mobile", order.phone || "-"],
-    ["Address", order.address || "-"]
-  ];
-
-  details.forEach(([label, value]) => {
-    doc.setFont("helvetica", "bold");
-    doc.text(label + ":", margin, y);
-    doc.setFont("helvetica", "normal");
-
-    const lines = doc.splitTextToSize(
-      String(value), 135
-    );
-    doc.text(lines, 48, y);
-    y += Math.max(6, lines.length * 4);
-  });
-
-  y += 5;
-
-  // Product table
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("PRODUCT DETAILS", margin, y);
-  y += 7;
-
-  const columns = [
-    { header: "Product", dataKey: "name" },
-    { header: "HSN", dataKey: "hsn" },
-    { header: "GST %", dataKey: "gst" },
-    { header: "Price", dataKey: "price" }
-  ];
-
-  const rows = (
-    Array.isArray(order.items) ? order.items : []
-  ).map(item => ({
-    name: String(item.name || "Product"),
-    hsn: String(item.hsn_code || "-"),
-    gst: Number(item.gst_rate || 0) + "%",
-    price: money(item.price)
-  }));
-
-  if (typeof doc.autoTable === "function") {
-    doc.autoTable({
-      startY: y,
-      columns,
-      body: rows,
-      theme: "grid",
-      styles: {
-        fontSize: 9,
-        cellPadding: 3
-      },
-      headStyles: {
-        fillColor: [23, 59, 103],
-        textColor: 255
-      },
-      margin: { left: margin, right: margin }
-    });
-    y = doc.lastAutoTable.finalY + 10;
-  } else {
-    // Fallback if AutoTable plugin is not installed
-    doc.setFontSize(9);
-    doc.text("Product", margin, y);
-    doc.text("HSN", 105, y);
-    doc.text("GST", 135, y);
-    doc.text("Price", 165, y);
-    y += 6;
-
-    rows.forEach(item => {
-      if (y > 270) {
-        doc.addPage();
-        y = 20;
-      }
-      doc.text(item.name.substring(0, 35), margin, y);
-      doc.text(item.hsn, 105, y);
-      doc.text(item.gst, 135, y);
-      doc.text(item.price, 165, y);
-      y += 7;
-    });
-
-    y += 5;
-  }
-
-  // Amount summary
-  const summary = [
-    ["Product Subtotal", order.total],
-    ["CGST", order.cgst_amount],
-    ["SGST", order.sgst_amount],
-    ["IGST", order.igst_amount],
-    ["Total GST", order.gst_amount],
-    ["Delivery Charge", order.delivery_charge],
-    ["FINAL PAYABLE", order.total_amount || order.total],
-    ["Amount Received", order.amount_received],
-    ["Remaining Balance",
-      Math.max(
-        0,
-        Number(order.total_amount || order.total || 0) -
-        Number(order.amount_received || 0)
-      )
-    ]
-  ];
-
-  if (y > 220) {
-    doc.addPage();
-    y = 20;
-  }
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.text("PAYMENT SUMMARY", margin, y);
-  y += 8;
-
-  summary.forEach(([label, value]) => {
-    if (y > 270) {
-      doc.addPage();
-      y = 20;
-    }
-
-    const isTotal = label === "FINAL PAYABLE";
-
-    if (isTotal) {
-      doc.setFillColor(230, 239, 249);
-      doc.rect(margin, y - 5, 180, 9, "F");
-      doc.setFont("helvetica", "bold");
-    } else {
-      doc.setFont("helvetica", "normal");
-    }
-
-    doc.setFontSize(10);
-    doc.text(label, margin + 2, y);
-    doc.text(money(value), 193, y, { align: "right" });
-    y += 9;
-  });
-
-  // Footer
-  if (y > 270) {
-    doc.addPage();
-    y = 20;
-  }
-
-  y += 8;
-  doc.setDrawColor(180, 180, 180);
-  doc.line(margin, y, 195, y);
-  y += 8;
-
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
-  doc.text("Thank you for shopping with Jaiswal Traders!",
-    pageWidth / 2, y, { align: "center" });
-
-  y += 7;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.text(
-    "PROVISIONAL BILL - NOT A GST TAX INVOICE.",
-    pageWidth / 2, y, { align: "center" }
-  );
-
- // Signature section on first page
-const pageHeight = doc.internal.pageSize.getHeight();
-
-const signatureY = 245;
-
-doc.setDrawColor(80, 80, 80);
-doc.setTextColor(0, 0, 0);
-
-doc.setFont("helvetica", "bold");
-doc.setFontSize(12);
-doc.text("SIGNATURES", 105, signatureY - 25, {
-  align: "center"
-});
-
-// Customer signature
-doc.setFont("helvetica", "normal");
-doc.setFontSize(9);
-
-doc.line(20, signatureY, 85, signatureY);
-doc.text("Customer's Signature", 52, signatureY + 6, {
-  align: "center"
-});
-
-// Shop signature
-doc.setFont("helvetica", "bold");
-doc.text("For JAISWAL TRADERS", 157, signatureY - 10, {
-  align: "center"
-});
-
-doc.line(125, signatureY, 190, signatureY);
-
-doc.setFont("helvetica", "normal");
-doc.text("Authorized Signatory", 157, signatureY + 6, {
-  align: "center"
-});
-  
-  doc.save("Jaiswal-Traders-" + order.id + ".pdf");
 });
 
 
@@ -1073,7 +803,7 @@ async function loadHsn() {
   if (error) return message(error);
 
   const records = data || [];
-alert("HSN records received: " + records.length);
+
   $("hsnList").innerHTML = records.map(h => `
     <div class="order">
       <b>HSN: ${esc(h.hsn_code)}</b>
@@ -1177,14 +907,12 @@ async function startApp() {
   }
 
   if (data.session) {
-  showOwner(true);
-  await loadProducts();
-  await loadOrders();
-  await loadHsn();
-} else {
-  showOwner(false);
-  await loadProducts();
-  await loadHsn();
+    showOwner(true);
+    await loadProducts();
+    await loadOrders();
+  } else {
+    showOwner(false);
+    await loadProducts();
   }
 }
 
