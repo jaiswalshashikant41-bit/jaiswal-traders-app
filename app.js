@@ -838,6 +838,10 @@ const finalTotal = total + gstAmount + deliveryCharge;
   const cgstAmount = Number((gstAmount / 2).toFixed(2));
 const sgstAmount = Number((gstAmount - cgstAmount).toFixed(2));
 const igstAmount = 0;
+  console.log("CART PURCHASE PRICE CHECK:", cart.map(p => ({
+  name: p.name,
+  purchase_price: p.purchase_price
+})));
   const { data: savedOrder, error } = await db.from("orders").insert({
     customer_name: name,
     phone,
