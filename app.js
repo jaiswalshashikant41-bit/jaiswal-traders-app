@@ -210,6 +210,7 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
     GST: ${Number(x.gst_rate || 0)}%
   </p>
 `).join("")}
+alert("Dropdown options: " + $("pHsn").options.length);
 
 <p>CGST: ${money(o.cgst_amount || 0)}</p>
 <p>SGST: ${money(o.sgst_amount || 0)}</p>
