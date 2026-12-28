@@ -647,30 +647,44 @@ $("orders").addEventListener("click", e => {
     "PROVISIONAL BILL - NOT A GST TAX INVOICE.",
     pageWidth / 2, y, { align: "center" }
   );
-// Signature section
-y += 15;
+// Dedicated signature page
+doc.addPage();
 
-if (y > 255) {
-  doc.addPage();
-  y = 35;
-}
+const pageHeight = doc.internal.pageSize.getHeight();
 
 doc.setDrawColor(80, 80, 80);
+doc.setTextColor(0, 0, 0);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(12);
+
+doc.text("SIGNATURES", 105, 35, {
+  align: "center"
+});
+
+doc.setFont("helvetica", "normal");
+doc.setFontSize(10);
 
 // Customer signature
-doc.line(20, y + 15, 85, y + 15);
-doc.setFont("helvetica", "bold");
-doc.setFontSize(9);
-doc.text("Customer's Signature", 52, y + 21, {
+doc.line(20, 100, 85, 100);
+doc.text("Customer's Signature", 52, 108, {
   align: "center"
 });
 
 // Shop signature
-doc.line(125, y + 15, 190, y + 15);
-doc.text("For JAISWAL TRADERS", 157, y, {
+doc.setFont("helvetica", "bold");
+doc.text("For JAISWAL TRADERS", 157, 75, {
   align: "center"
 });
-doc.text("Authorized Signatory", 157, y + 21, {
+
+doc.line(125, 100, 190, 100);
+
+doc.setFont("helvetica", "normal");
+doc.text("Authorized Signatory", 157, 108, {
+  align: "center"
+});
+
+doc.setFontSize(8);
+doc.text("Jaiswal Traders | Varanasi", 105, pageHeight - 15, {
   align: "center"
 });
   doc.save("Jaiswal-Traders-" + order.id + ".pdf");
