@@ -421,6 +421,7 @@ $("ownerProducts").addEventListener("click", async e => {
 
 // Accept, reject and set delivery charge
 $("orders").addEventListener("click", async e => {
+  alert("ORDER HANDLER STARTED");
     const invoiceButton = e.target.closest("[data-invoice]");
 
   if (invoiceButton) {
