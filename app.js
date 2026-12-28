@@ -142,7 +142,28 @@ async function loadOrders() {
   orders = data || [];
   render();
 }
+async function loadSalesSummary() {
+  if (!ownerLoggedIn) return;
 
+  const { data, error } = await db
+    .from("owner_sales_summary")
+    .select("*")
+    .single();
+
+  if (error) {
+    console.error("Sales summary error:", error);
+    return;
+  }
+
+  $("totalSales").textContent = money(data.total_sales);
+  $("todaySales").textContent = money(data.today_sales);
+  $("monthlySales").textContent = money(data.monthly_sales);
+
+  $("totalOrders").textContent = data.total_orders;
+  $("pendingOrders").textContent = data.pending_orders;
+  $("acceptedOrders").textContent = data.accepted_orders;
+  $("rejectedOrders").textContent = data.rejected_orders;
+}
 function render() {
   const q = ($("search").value || "").toLowerCase();
 
