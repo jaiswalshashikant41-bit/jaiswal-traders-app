@@ -487,7 +487,8 @@ $("orders").addEventListener("click", e => {
   doc.setFontSize(9);
 
   const details = [
-    ["Order ID", order.id],
+    ["Invoice No", order.invoice_number || "Not assigned"],
+["Order ID", order.id],
     ["Date", order.created_at
       ? new Date(order.created_at).toLocaleDateString("en-IN")
       : "-"],
