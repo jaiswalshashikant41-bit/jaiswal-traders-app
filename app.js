@@ -422,6 +422,7 @@ $("ownerProducts").addEventListener("click", async e => {
 
 // Download provisional GST bill PDF
 $("orders").addEventListener("click", e => {
+  alert("PDF click handler is working");
   const button = e.target.closest("[data-invoice]");
   if (!button) return;
 
