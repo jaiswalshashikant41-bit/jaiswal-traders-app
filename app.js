@@ -418,6 +418,21 @@ const { error } = await db.from("products").insert({
 });
 
 if (error) return message(error);
+    [
+    "pName",
+    "pBrand",
+    "pDescription",
+    "pPrice",
+    "pPurchasePrice",
+    "pStock"
+  ].forEach(id => $(id).value = "");
+
+  $("pHsn").value = "";
+
+  await loadProducts();
+
+  alert("Product saved successfully.");
+};
 // Delete product
 $("ownerProducts").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
