@@ -803,7 +803,7 @@ async function loadHsn() {
   if (error) return message(error);
 
   const records = data || [];
-
+alert("HSN records received: " + records.length);
   $("hsnList").innerHTML = records.map(h => `
     <div class="order">
       <b>HSN: ${esc(h.hsn_code)}</b>
