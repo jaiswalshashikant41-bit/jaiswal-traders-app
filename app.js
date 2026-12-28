@@ -649,7 +649,7 @@ $("orders").addEventListener("click", e => {
     pageWidth / 2, y, { align: "center" }
   );
 // Dedicated signature page
-doc.addPage();
+
 
 const pageHeight = doc.internal.pageSize.getHeight();
 
