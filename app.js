@@ -420,6 +420,140 @@ $("ownerProducts").addEventListener("click", async e => {
 });
 
 
+// Download provisional GST bill PDF
+$("orders").addEventListener("click", e => {
+  const button = e.target.closest("[data-invoice]");
+  if (!button) return;
+
+  if (!window.jspdf) {
+    alert("PDF library not loaded. Refresh the app.");
+    return;
+  }
+
+  const order = orders.find(
+    o => o.id === button.dataset.invoice
+  );
+
+  if (!order) {
+    alert("Order not found.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 20;
+
+  doc.setFontSize(20);
+  doc.text("JAISWAL TRADERS", 105, y, { align: "center" });
+
+  y += 8;
+  doc.setFontSize(10);
+  doc.text("Sindhora Bazar, Varanasi, UP - 221208", 105, y, { align: "center" });
+  y += 6;
+  doc.text("GSTIN: 09BBQPJ7679Q1Z9", 105, y, { align: "center" });
+
+  y += 12;
+  doc.setFontSize(14);
+  doc.text("PROVISIONAL GST BILL - NOT A TAX INVOICE", 105, y, { align: "center" });
+
+  y += 12;
+  doc.setFontSize(10);
+  doc.text("Invoice / Order ID: " + order.id, 15, y);
+  y += 7;
+  doc.text("Date: " + new Date(order.created_at).toLocaleDateString("en-IN"), 15, y);
+  y += 7;
+  doc.text("Customer: " + (order.customer_name || ""), 15, y);
+  y += 7;
+  doc.text("Mobile: " + (order.phone || ""), 15, y);
+  y += 7;
+
+  const addressLines = doc.splitTextToSize(
+    "Address: " + (order.address || ""),
+    175
+  );
+  doc.text(addressLines, 15, y);
+  y += addressLines.length * 5 + 5;
+
+  doc.setFontSize(11);
+  doc.text("PRODUCT DETAILS", 15, y);
+  y += 8;
+
+  doc.setFontSize(9);
+  doc.text("Product", 15, y);
+  doc.text("HSN", 95, y);
+  doc.text("GST %", 125, y);
+  doc.text("Price", 155, y);
+  y += 3;
+  doc.line(15, y, 195, y);
+  y += 7;
+
+  (Array.isArray(order.items) ? order.items : []).forEach(item => {
+    const nameLines = doc.splitTextToSize(
+      item.name || "Product", 75
+    );
+
+    if (y > 260) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.text(nameLines, 15, y);
+    doc.text(String(item.hsn_code || "-"), 95, y);
+    doc.text(String(item.gst_rate || 0) + "%", 125, y);
+    doc.text(
+      Number(item.price || 0).toFixed(2),
+      155, y
+    );
+
+    y += Math.max(nameLines.length * 5, 7);
+  });
+
+  y += 5;
+  doc.line(15, y, 195, y);
+  y += 10;
+
+  const rows = [
+    ["Product subtotal", order.total],
+    ["CGST", order.cgst_amount],
+    ["SGST", order.sgst_amount],
+    ["IGST", order.igst_amount],
+    ["Total GST", order.gst_amount],
+    ["Delivery charge", order.delivery_charge],
+    ["FINAL PAYABLE", order.total_amount || order.total],
+    ["Amount received", order.amount_received],
+    ["Remaining balance",
+      Math.max(0,
+        Number(order.total_amount || order.total || 0) -
+        Number(order.amount_received || 0)
+      )
+    ]
+  ];
+
+  rows.forEach(([label, amount]) => {
+    if (y > 275) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.text(String(label), 15, y);
+    doc.text(
+      "Rs. " + Number(amount || 0).toFixed(2),
+      190, y, { align: "right" }
+    );
+    y += 8;
+  });
+
+  doc.setFontSize(9);
+  doc.text(
+    "This is a provisional bill. Verify tax classification before issuing a GST tax invoice.",
+    15, Math.min(y + 5, 285),
+    { maxWidth: 180 }
+  );
+
+  doc.save("Jaiswal-Traders-" + order.id + ".pdf");
+});
+
 // Accept, reject and set delivery charge
 $("orders").addEventListener("click", async e => {
   const accept = e.target.closest("[data-accept]");
