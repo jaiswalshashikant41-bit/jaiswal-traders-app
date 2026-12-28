@@ -951,165 +951,102 @@ document.querySelectorAll(
   input.addEventListener("change", updatePaymentAmount);
 });
 
-// Customer order history and tracking: require a verified Supabase phone session.
-let pendingHistoryPhone = null;
-let verifiedCustomerSession = null;
-
-function normalizeIndiaPhone(value) {
-  const digits = String(value || "").replace(/\D/g, "");
-  if (digits.length === 10) return "+91" + digits;
-  if (digits.length === 12 && digits.startsWith("91")) return "+" + digits;
-  if (digits.length === 11 && digits.startsWith("0")) return "+91" + digits.slice(1);
-  return null;
-}
-
-function showHistoryAuthState(isSignedIn, phone = "") {
-  $("otpEntry").classList.toggle("hidden", isSignedIn || !pendingHistoryPhone);
-  $("sendHistoryOtpBtn").classList.toggle("hidden", isSignedIn);
-  $("historyPhone").disabled = isSignedIn;
-  $("signOutHistoryBtn").classList.toggle("hidden", !isSignedIn);
-  $("trackOwnOrder").classList.toggle("hidden", !isSignedIn);
-  if (isSignedIn) {
-    $("historyAuthStatus").textContent = `Verified mobile: ${phone || "signed in"}`;
-  }
-}
-
-async function loadMyOrderHistory() {
-  $("orderHistoryResult").textContent = "Loading your previous orders...";
-  const { data, error } = await db.rpc("get_my_order_history");
-  if (error) {
-    $("orderHistoryResult").textContent = "Could not load order history. Please contact the shop.";
-    console.error("get_my_order_history:", error);
-    return;
-  }
-  if (!Array.isArray(data) || data.length === 0) {
-    $("orderHistoryResult").innerHTML = '<p class="hint">No previous orders were found for this verified mobile number.</p>';
-    return;
-  }
-  $("orderHistoryResult").innerHTML = `
-    <h3>My Previous Orders</h3>
-    <div class="cards">
-      ${data.map(o => `
-        <div class="order">
-          <p><strong>Invoice:</strong> ${esc(o.invoice_number || "Pending")}</p>
-          <p><strong>Order ID:</strong> ${esc(o.order_id)}</p>
-          <p><strong>Status:</strong> ${esc(o.status || "Pending")}</p>
-          <p><strong>Payment:</strong> ${esc(o.payment_status || "Unpaid")}</p>
-          <p><strong>Total:</strong> ${money(o.total_amount)}</p>
-          <p><strong>Received:</strong> ${money(o.amount_received)}</p>
-          <p><strong>Date:</strong> ${esc(new Date(o.created_at).toLocaleString())}</p>
-        </div>
-      `).join("")}
-    </div>`;
-}
-
-$("sendHistoryOtpBtn").onclick = async () => {
-  const phone = normalizeIndiaPhone($("historyPhone").value);
-  if (!phone) {
-    $("historyAuthStatus").textContent = "Enter a valid 10-digit Indian mobile number.";
-    return;
-  }
-  $("historyAuthStatus").textContent = "Requesting OTP...";
-  const { error } = await db.auth.signInWithOtp({ phone });
-  if (error) {
-    $("historyAuthStatus").textContent = error.message;
-    return;
-  }
-  pendingHistoryPhone = phone;
-  $("historyPhone").value = phone;
-  $("otpEntry").classList.remove("hidden");
-  $("historyAuthStatus").textContent = "OTP requested. Enter the code configured for this test number.";
-};
-
-$("verifyHistoryOtpBtn").onclick = async () => {
-  const token = $("historyOtp").value.trim();
-  if (!pendingHistoryPhone || !/^\d{6}$/.test(token)) {
-    $("historyAuthStatus").textContent = "Enter the 6-digit OTP.";
-    return;
-  }
-  $("historyAuthStatus").textContent = "Verifying OTP...";
-  const { data, error } = await db.auth.verifyOtp({
-    phone: pendingHistoryPhone,
-    token,
-    type: "sms"
-  });
-  if (error) {
-    $("historyAuthStatus").textContent = error.message;
-    return;
-  }
-  verifiedCustomerSession = data.session;
-  const verifiedPhone = data.user?.phone || pendingHistoryPhone;
-  showHistoryAuthState(true, verifiedPhone);
-  $("historyOtp").value = "";
-  await loadMyOrderHistory();
-};
-
-$("signOutHistoryBtn").onclick = async () => {
-  const { error } = await db.auth.signOut();
-  if (error) {
-    $("historyAuthStatus").textContent = error.message;
-    return;
-  }
-  verifiedCustomerSession = null;
-  pendingHistoryPhone = null;
-  $("historyPhone").disabled = false;
-  $("historyPhone").value = "";
-  $("historyOtp").value = "";
-  $("otpEntry").classList.add("hidden");
-  $("sendHistoryOtpBtn").classList.remove("hidden");
-  $("signOutHistoryBtn").classList.add("hidden");
-  $("trackOwnOrder").classList.add("hidden");
-  $("historyAuthStatus").textContent = "You have signed out.";
-  $("orderHistoryResult").textContent = "";
-  $("trackingResult").textContent = "";
-};
-
+// Customer order tracking
 $("trackOrderBtn").onclick = async () => {
-  if (!verifiedCustomerSession) {
-    $("trackingResult").textContent = "Verify your mobile number first.";
-    return;
-  }
   const orderId = $("trackOrderId").value.trim();
-  if (!orderId) {
-    $("trackingResult").textContent = "Enter your order ID.";
+  const phone = $("trackPhone").value.trim();
+
+  if (!orderId || !phone) {
+    alert("Enter your Order ID and mobile number.");
     return;
   }
+
   $("trackingResult").textContent = "Checking order...";
-  const { data, error } = await db.rpc("get_my_order_history");
+
+  const { data, error } = await db.rpc(
+    "track_customer_order",
+    {
+      p_order_id: orderId,
+      p_phone: phone
+    }
+  );
+
   if (error) {
-    $("trackingResult").textContent = "Unable to check this order.";
-    console.error("Order tracking:", error);
+    $("trackingResult").textContent = "";
+    return message(error);
+  }
+
+  if (!data) {
+    $("trackingResult").textContent =
+      "Order not found. Please check your Order ID and mobile number.";
     return;
   }
-  const order = (data || []).find(o => String(o.order_id).toLowerCase() === orderId.toLowerCase());
-  if (!order) {
-    $("trackingResult").textContent = "This order was not found under your verified mobile number.";
-    return;
-  }
+
   $("trackingResult").innerHTML = `
     <div class="panel">
       <h3>Order Details</h3>
-      <p>Invoice: ${esc(order.invoice_number || "Pending")}</p>
-      <p>Order ID: ${esc(order.order_id)}</p>
-      <p>Status: <b>${esc(order.status || "Pending")}</b></p>
-      <p>Payment: ${esc(order.payment_status || "Unpaid")}</p>
-      <p>Final Bill: ${money(order.total_amount)}</p>
-      <p>Amount Received: ${money(order.amount_received)}</p>
-      <p>Remaining Balance: ${money(Math.max(0, Number(order.total_amount || 0) - Number(order.amount_received || 0)))}</p>
-    </div>`;
+      <p>Order ID: ${esc(data.order_id)}</p>
+      <p>Status: <b>${esc(data.status)}</b></p>
+      <p>Payment: ${esc(data.payment_status)}</p>
+      <p>Final Bill: ${money(data.total_amount)}</p>
+      <p>Amount Received: ${money(data.amount_received)}</p>
+      <p>Remaining Balance: ${
+        money(Math.max(
+          0,
+          Number(data.total_amount || 0) -
+          Number(data.amount_received || 0)
+        ))
+      }</p>
+    </div>
+  `;
 };
+// Customer order history
+$("orderHistoryBtn").onclick = async () => {
+  const orderId = $("trackOrderId").value.trim();
+  const phone = $("trackPhone").value.trim();
 
-// Restore an existing verified session when the customer reopens the app.
-(async () => {
-  const { data, error } = await db.auth.getSession();
-  if (error || !data.session?.user?.phone) return;
-  verifiedCustomerSession = data.session;
-  pendingHistoryPhone = data.session.user.phone;
-  $("historyPhone").value = pendingHistoryPhone;
-  showHistoryAuthState(true, pendingHistoryPhone);
-  await loadMyOrderHistory();
-})();
+  if (!orderId || !phone) {
+    alert("Enter your Order ID and mobile number first.");
+    return;
+  }
 
+  $("orderHistoryResult").textContent = "Loading order history...";
+
+  const { data, error } = await db.rpc(
+    "get_customer_order_history",
+    {
+      p_order_id: orderId,
+      p_phone: phone
+    }
+  );
+
+  if (error) {
+    $("orderHistoryResult").textContent = "";
+    return message(error);
+  }
+
+  if (!data) {
+    $("orderHistoryResult").textContent =
+      "Verification failed. Check your Order ID and mobile number.";
+    return;
+  }
+
+  $("orderHistoryResult").innerHTML = `
+    <div class="panel">
+      <h3>My Previous Orders</h3>
+      ${data.map(o => `
+        <div class="order">
+          <p>Order ID: ${esc(o.order_id)}</p>
+          <p>Status: ${esc(o.status)}</p>
+          <p>Payment: ${esc(o.payment_status || "Unpaid")}</p>
+          <p>Total: ${money(o.total_amount)}</p>
+          <p>Received: ${money(o.amount_received)}</p>
+          <p>Date: ${esc(new Date(o.created_at).toLocaleString())}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+};
 // HSN and GST management
 
 async function loadHsn() {
