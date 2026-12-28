@@ -28,3 +28,37 @@ textarea { resize: vertical; }
   .stats strong { font-size: 20px; }
   .panel, .welcome { padding: 13px; }
 }
+
+/* Product catalogue photos and online importer */
+.product-photo{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f7f9fc;border-radius:9px;margin-bottom:9px}
+.image-preview{display:block;max-width:180px;max-height:180px;object-fit:contain;border:1px solid #dbe3ee;border-radius:10px;padding:5px;margin:8px 0}
+.importer-box{border:1px dashed #9fb3cb;background:#f7faff;border-radius:12px;padding:12px;margin:12px 0}
+.importer-box h4{margin:0 0 5px}.import-results{display:grid;gap:8px;margin:8px 0}
+.import-result{background:white;border:1px solid #dbe3ee;border-radius:9px;padding:10px;overflow-wrap:anywhere}
+.import-result p{margin:4px 0;font-size:13px;color:#526174}
+.import-result button{margin-top:7px}
+
+/* Refreshed Jaiswal Traders storefront theme */
+:root{color-scheme:light;--jt-navy:#153b66;--jt-blue:#1e5b91;--jt-gold:#f2b544;--jt-ink:#172b42;--jt-muted:#65758a;--jt-line:#e1e8f0}
+body{background:linear-gradient(180deg,#eaf1f8 0,#f6f8fb 250px,#f6f8fb 100%);color:var(--jt-ink)}
+.top{background:linear-gradient(120deg,#102e50 0%,#1d5686 68%,#2b719e 100%);padding:20px max(16px,calc((100% - 900px)/2));box-shadow:0 5px 18px #102e5028}
+.top h1{font-size:24px;letter-spacing:.2px}.top p{font-size:13px;letter-spacing:.25px}
+.top #langBtn{border:1px solid #ffffff70;background:#ffffff18;color:#fff}
+.tabs{max-width:900px;margin:0 auto;background:transparent;padding:12px 16px 4px}
+.tab{font-weight:650;background:#e2eaf3;color:#36516e;border:1px solid #d4dfeb;transition:background .18s,transform .18s}
+.tab.active{background:var(--jt-navy);color:white;box-shadow:0 4px 10px #153b6630}
+.page{padding-top:14px}
+.welcome{background:linear-gradient(125deg,#173d68,#276d9c);color:#fff;border:0;padding:23px 20px;box-shadow:0 10px 24px #153b6625}
+.welcome h2{font-size:22px}.welcome p{margin-bottom:0;color:#e6f0fa}
+.panel{border:1px solid #e7edf4;box-shadow:0 5px 18px #20364d0b}
+.product{border:1px solid var(--jt-line);box-shadow:0 4px 14px #243b530b;transition:transform .16s,box-shadow .16s}
+.product:hover{transform:translateY(-2px);box-shadow:0 8px 20px #243b5317}
+.product h4{font-size:15px;color:#183957}.product p{line-height:1.45}
+.product p b{font-size:17px;color:#153b66}
+.product button,.primary{background:linear-gradient(120deg,#153b66,#236b9d);font-weight:650;box-shadow:0 3px 8px #153b6620}
+button{transition:filter .15s,transform .15s}button:not(:disabled):active{transform:translateY(1px)}button:not(:disabled):hover{filter:brightness(1.06)}
+input,textarea,select{border-color:#d5dfeb;background:#fbfdff}input:focus,textarea:focus,select:focus{border-color:#6e9bc4;box-shadow:0 0 0 3px #6e9bc41c;outline:0}
+.stats>div{border:1px solid #e5ecf3;box-shadow:0 3px 12px #243b5309}.stats strong{color:#153b66}
+.order{border:1px solid #e1e8f0;margin:9px 0;box-shadow:0 3px 12px #243b5308}
+footer{color:#718096}
+@media(max-width:600px){.top{padding:17px 14px}.top h1{font-size:21px}.welcome{padding:19px 16px}.welcome h2{font-size:20px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:10px}.product-photo{aspect-ratio:1/1}.product h4{font-size:14px}}
