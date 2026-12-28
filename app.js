@@ -666,7 +666,7 @@ doc.setFont("helvetica", "normal");
 doc.setFontSize(10);
 
 // Customer signature
-doc.line(20, 100, 85, 100);
+doc.line(20, 100, 85, 75);
 doc.text("Customer's Signature", 52, 108, {
   align: "center"
 });
