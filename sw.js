@@ -1,5 +1,5 @@
 
-const CACHE = "jaiswal-traders-pwa-v2";
+const CACHE = "jaiswal-traders-pwa-v3";
 
 const FILES = [
   "./",

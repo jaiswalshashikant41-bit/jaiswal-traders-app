@@ -794,36 +794,143 @@ $("orderHistoryBtn").onclick = async () => {
 // HSN and GST management
 
 async function loadHsn() {
+  const list = $("hsnList");
+  const dropdown = $("pHsn");
+  if (list) list.textContent = "Loading HSN records...";
+
+  // Fetch without an active filter first. This avoids hiding valid rows if
+  // older records have NULL active values or inconsistent boolean storage.
   const { data, error } = await db
     .from("hsn_master")
-    .select("*")
-    .eq("active", true)
-    .order("hsn_code");
+    .select("id, hsn_code, description, gst_rate, verified, active")
+    .order("hsn_code", { ascending: true });
 
-  if (error) return message(error);
+  if (error) {
+    if (list) list.textContent = "Could not load HSN records: " + error.message;
+    if (dropdown) dropdown.innerHTML = '<option value="">HSN records could not be loaded</option>';
+    console.error("HSN load failed:", error);
+    return message(error);
+  }
 
-  const records = data || [];
+  const records = (data || []).filter(h => h.active !== false);
+  window.hsnRecords = records;
+  renderHsnList();
 
-  $("hsnList").innerHTML = records.map(h => `
+  const verifiedRecords = records.filter(h =>
+    h.verified === true || h.verified === "true" || h.verified === 1
+  );
+  if (dropdown) {
+    dropdown.innerHTML = '<option value="">Select verified HSN</option>' +
+      verifiedRecords.map(h => `
+        <option value="${esc(h.id)}">
+          ${esc(h.hsn_code)} - ${esc(h.description)} (${Number(h.gst_rate || 0)}% GST)
+        </option>
+      `).join("");
+  }
+  if (list && records.length === 0) {
+    list.textContent = "No active HSN records returned by Supabase. Check the table and SELECT policy.";
+  }
+  if (verifiedRecords.length === 0 && records.length > 0) {
+    console.warn("HSN rows loaded, but none are marked verified:", records);
+  }
+}
+
+function renderHsnList() {
+  const records = window.hsnRecords || [];
+  const q = ($("hsnSearch")?.value || "").trim().toLowerCase();
+  const visible = records.filter(h =>
+    `${h.hsn_code || ""} ${h.description || ""}`.toLowerCase().includes(q)
+  );
+  $("hsnList").innerHTML = visible.map(h => `
     <div class="order">
       <b>HSN: ${esc(h.hsn_code)}</b>
       <p>${esc(h.description)}</p>
       <p>GST: ${Number(h.gst_rate)}%</p>
       <p>${h.verified ? "Verified" : "Needs verification"}</p>
     </div>
-  `).join("") || "<p>No HSN records yet.</p>";
-
-  $("pHsn").innerHTML =
-    '<option value="">Select verified HSN</option>' +
-    records
-      .filter(h => h.verified)
-      .map(h => `
-        <option value="${esc(h.id)}">
-          ${esc(h.hsn_code)} - ${esc(h.description)}
-          (${Number(h.gst_rate)}% GST)
-        </option>
-      `).join("");
+  `).join("") || (records.length ? "<p>No matching HSN records.</p>" : "<p>No HSN records yet.</p>");
 }
+
+$("hsnSearch").addEventListener("input", renderHsnList);
+$("refreshHsn").onclick = async () => {
+  if (!ownerLoggedIn) return alert("Please login first.");
+  await loadHsn();
+};
+
+function parseHsnCsv(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' && quoted && text[i + 1] === '"') { cell += '"'; i++; }
+    else if (c === '"') quoted = !quoted;
+    else if (c === "," && !quoted) { row.push(cell.trim()); cell = ""; }
+    else if ((c === "\n" || c === "\r") && !quoted) {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell.trim());
+      if (row.some(v => v !== "")) rows.push(row);
+      row = []; cell = "";
+    } else cell += c;
+  }
+  row.push(cell.trim());
+  if (row.some(v => v !== "")) rows.push(row);
+  if (rows.length < 2) return [];
+  const headers = rows.shift().map(h => h.toLowerCase().replace(/[\s-]+/g, "_") );
+  return rows.map(values => Object.fromEntries(headers.map((h, i) => [h, values[i] || ""])));
+}
+
+function normalizeHsnRow(row) {
+  const hsn_code = String(row.hsn_code ?? row.hsn ?? row.code ?? "").trim();
+  const description = String(row.description ?? row.desc ?? "").trim();
+  const gstRaw = row.gst_rate ?? row.gst ?? row.tax_rate ?? 18;
+  const gst_rate = Number(String(gstRaw).replace(/%/g, "").trim());
+  const verifiedRaw = row.verified;
+  const verified = verifiedRaw === true || ["true", "yes", "1", "verified"].includes(String(verifiedRaw).toLowerCase());
+  if (!/^[0-9]{4,8}$/.test(hsn_code) || !description || !Number.isFinite(gst_rate) || gst_rate < 0 || gst_rate > 100) return null;
+  return { hsn_code, description, gst_rate, verified, active: true };
+}
+
+async function saveHsnWithoutDuplicate(record) {
+  const found = await db.from("hsn_master").select("id").eq("hsn_code", record.hsn_code).limit(1);
+  if (found.error) throw found.error;
+  if (found.data?.length) {
+    const updated = await db.from("hsn_master").update({
+      description: record.description, gst_rate: record.gst_rate,
+      verified: record.verified, active: true
+    }).eq("id", found.data[0].id);
+    if (updated.error) throw updated.error;
+    return "updated";
+  }
+  const inserted = await db.from("hsn_master").insert(record);
+  if (inserted.error) throw inserted.error;
+  return "inserted";
+}
+
+$("importHsn").onclick = async () => {
+  if (!ownerLoggedIn) return alert("Please login first.");
+  const file = $("hsnImportFile").files[0];
+  if (!file) return alert("Please select a CSV or JSON file.");
+  try {
+    const content = await file.text();
+    let raw;
+    if (file.name.toLowerCase().endsWith(".json")) {
+      const parsed = JSON.parse(content);
+      raw = Array.isArray(parsed) ? parsed : (parsed.records || parsed.hsn || []);
+    } else raw = parseHsnCsv(content);
+    if (!Array.isArray(raw) || !raw.length) throw new Error("No HSN rows found. Check the file format.");
+    let inserted = 0, updated = 0, skipped = 0;
+    for (const item of raw) {
+      const record = normalizeHsnRow(item || {});
+      if (!record) { skipped++; continue; }
+      const result = await saveHsnWithoutDuplicate(record);
+      if (result === "inserted") inserted++; else updated++;
+    }
+    await loadHsn();
+    alert(`HSN import complete. Added: ${inserted}, updated: ${updated}, skipped: ${skipped}.`);
+    $("hsnImportFile").value = "";
+  } catch (err) { message(err); }
+};
+
 $("addHsn").onclick = async () => {
   const hsn_code = $("hsnCode").value.trim();
   const description = $("hsnDescription").value.trim();
@@ -837,16 +944,9 @@ $("addHsn").onclick = async () => {
     return;
   }
 
-  const { error } = await db
-    .from("hsn_master")
-    .insert({
-      hsn_code,
-      description,
-      gst_rate,
-      verified
-    });
-
-  if (error) return message(error);
+  try {
+    await saveHsnWithoutDuplicate({ hsn_code, description, gst_rate, verified, active: true });
+  } catch (error) { return message(error); }
 
   $("hsnCode").value = "";
   $("hsnDescription").value = "";
@@ -910,6 +1010,7 @@ async function startApp() {
     showOwner(true);
     await loadProducts();
     await loadOrders();
+    await loadHsn();
   } else {
     showOwner(false);
     await loadProducts();
