@@ -620,9 +620,7 @@ $("orders").addEventListener("click", async e => {
     return;
   }
   
-    alert("Invoice button is working!");
-    return;
-  }
+    
   const accept = e.target.closest("[data-accept]");
   const reject = e.target.closest("[data-reject]");
 
