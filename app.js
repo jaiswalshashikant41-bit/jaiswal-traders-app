@@ -847,6 +847,7 @@ const igstAmount = 0;
   name: p.name,
   brand: p.brand || "",
   price: Number(p.price),
+      purchase_price: Number(p.purchase_price || 0),
   hsn_code: p.hsn_code || null,
   gst_rate: Number(p.gst_rate || 0)
 })),
