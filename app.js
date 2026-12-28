@@ -206,13 +206,28 @@ $("deliveryEstimate").textContent = money(deliveryEstimate);
 
 $("finalEstimate").textContent =
   money(productSubtotal + gstEstimate + deliveryEstimate);
-  $("ownerProducts").innerHTML = products.map(p => `
+  $("ownerProducts").innerHTML = products.map(p => {
+  const sellingPrice = Number(p.price || 0);
+  const purchasePrice = Number(p.purchase_price || 0);
+  const stock = Number(p.stock || 0);
+  const hasPurchasePrice = purchasePrice > 0;
+  const margin = sellingPrice - purchasePrice;
+
+  return `
     <div class="order">
-      ${esc(p.name)} · ${esc(p.brand || "")} · ${money(p.price)}
-      · Stock ${Number(p.stock || 0)}
+      <b>${esc(p.name)}</b> · ${esc(p.brand || "")}
+      <p>Selling price: ${money(sellingPrice)}</p>
+      <p>Purchase price: ${
+        hasPurchasePrice ? money(purchasePrice) : "Not entered"
+      }</p>
+      <p>Margin per unit: ${
+        hasPurchasePrice ? money(margin) : "Not available"
+      }</p>
+      <p>Stock: ${stock}</p>
       <button class="outline" data-delete="${esc(p.id)}">Delete</button>
     </div>
-  `).join("") || '<p class="hint">No products yet.</p>';
+  `;
+}).join("") || '<p class="hint">No products yet.</p>';
 
 $("orders").innerHTML = orders.map(o => `
   <div class="order">
