@@ -524,3 +524,19 @@ body{background:linear-gradient(rgba(247,250,255,.91),rgba(247,250,255,.95)),url
 .product{overflow:hidden}
 .product:before{content:"";display:block;height:5px;border-radius:8px;background:linear-gradient(90deg,#e94138 0 25%,#f5bd35 25% 50%,#159d88 50% 75%,#1766a6 75%)}
 @media(max-width:650px){body{background-attachment:scroll}}
+
+/* Multi-page workspace navigation for customer and owner apps */
+.workspace-nav{position:sticky;top:0;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:11px max(12px,calc((100vw - 1180px)/2));background:rgba(255,255,255,.96);border-bottom:1px solid #dce6f0;box-shadow:0 7px 20px rgba(7,55,101,.07);scrollbar-width:thin}
+.workspace-tab{flex:0 0 auto;border:1px solid #d4e1ed;border-radius:13px;padding:10px 15px;background:#fff;color:#173b67;font-weight:800;white-space:nowrap}
+.workspace-tab.active{background:linear-gradient(115deg,#07549a,#0b6eb0);border-color:#07549a;color:#fff;box-shadow:0 6px 15px rgba(7,84,154,.18)}
+.workspace-page{min-height:48vh;animation:workspaceIn .18s ease-out}
+.workspace-page.hidden{display:none!important}
+.workspace-title{font-size:clamp(1.25rem,3vw,1.7rem);font-weight:900;color:#123b65;margin:12px 0 18px;padding-bottom:12px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#e32636,#ffc928,#15966d,#07549a) 1}
+#customer-auth-page{max-width:650px;margin:clamp(20px,6vh,65px) auto;min-height:0}
+#customer-auth-page .auth-card{background:linear-gradient(145deg,#fff,#f7fbff);border-top:5px solid #07549a!important}
+.customer-nav.hidden,.owner-nav.hidden{display:none!important}
+body.owner-app .customer-nav{display:none!important}
+body.customer-app .owner-nav{display:none!important}
+@keyframes workspaceIn{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:650px){.workspace-nav{top:0;padding:9px 10px;gap:7px}.workspace-tab{padding:10px 12px;font-size:.84rem}.workspace-title{margin-top:8px}}
+body.customer-app nav.tabs{display:none!important}

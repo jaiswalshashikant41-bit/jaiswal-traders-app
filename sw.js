@@ -1,5 +1,5 @@
-const CACHE_NAME = "jaiswal-traders-v8-brevo-paint-pages";
-const APP_FILES = ["./","./index.html","./owner.html","./styles.css","./jaiswal-traders-app.js","./manifest.webmanifest","./logo.svg","./icon-192.png","./icon-512.png"];
+const CACHE_NAME = "jaiswal-traders-v9-paint-logo";
+const APP_FILES = ["./","./index.html","./owner.html","./styles.css","./jaiswal-traders-app.js","./manifest.webmanifest","./logo.svg","./shop-logo.jpg","./icon-192.png","./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();

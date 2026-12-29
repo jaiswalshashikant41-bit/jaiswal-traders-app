@@ -65,6 +65,29 @@ let currentUser = null;
 let currentRole = null;
 
 const ownerSection = $("owner");
+
+// Turn the long owner dashboard into focused, mobile-friendly pages while
+// preserving the existing form/control IDs used by the application logic.
+function buildOwnerPages() {
+  const children = [...ownerSection.children];
+  const groups = [
+    { id: "owner-overview", title: "Overview", icon: "📊", test: n => /totalSales|totalOrders|productCount/.test(n.innerHTML) || /Sales Dashboard|Shop Management/.test(n.textContent) },
+    { id: "owner-products", title: "Products & Stock", icon: "🎨", test: n => /pName|ownerProducts/.test(n.innerHTML) || /Add product|Products$/.test(n.textContent.trim()) },
+    { id: "owner-tax", title: "HSN & GST", icon: "🧾", test: n => /hsnCode|hsnList/.test(n.innerHTML) },
+    { id: "owner-orders", title: "Orders", icon: "📦", test: n => /id="orders"/.test(n.outerHTML) || /Order requests/.test(n.textContent) },
+    { id: "owner-settings", title: "Delivery & Settings", icon: "⚙️", test: n => /deliveryCharge|exportData/.test(n.innerHTML) }
+  ];
+  const pages = Object.fromEntries(groups.map(g => { const page=document.createElement("section"); page.className="workspace-page hidden"; page.id=g.id; page.innerHTML=`<h2 class="workspace-title">${g.icon} ${g.title}</h2>`; ownerSection.appendChild(page); return [g.id,page]; }));
+  children.forEach(node => {
+    const group = groups.find(g => g.test(node)) || groups[0];
+    pages[group.id].appendChild(node);
+  });
+  const nav=document.createElement("nav"); nav.className="workspace-nav owner-nav"; nav.setAttribute("aria-label","Owner pages");
+  groups.forEach((g,i)=>{const b=document.createElement("button");b.type="button";b.className="workspace-tab";b.dataset.target=g.id;b.textContent=`${g.icon} ${g.title}`;nav.appendChild(b);});
+  ownerSection.parentNode.insertBefore(nav,ownerSection);
+  return { pages, nav };
+}
+const ownerWorkspace = buildOwnerPages();
 const ownerNodes = [...ownerSection.children];
 const gate = document.createElement("div");
 gate.id = "ownerGate";
@@ -107,6 +130,40 @@ customerAuth.innerHTML = `
 `;
 $("customer").insertBefore(customerAuth, $("customer").children[1]);
 
+// Separate customer shopping into individual pages. Authentication is the
+// landing page; shopping pages become available after customer sign-in.
+function buildCustomerPages() {
+  const customer = $("customer");
+  const authPage=document.createElement("section"); authPage.id="customer-auth-page"; authPage.className="workspace-page";
+  authPage.appendChild(customerAuth); customer.insertBefore(authPage,customer.firstChild);
+  const trackingPanel=$("trackOrderId")?.closest(".panel");
+  if(trackingPanel && trackingPanel.parentElement!==customer) trackingPanel.remove();
+  const nodes=[...customer.children].filter(n=>n!==authPage);
+  const groups=[
+    {id:"customer-shop",title:"Shop",icon:"🛍️",test:n=>/catalogue|categoryFilter|customerWelcomeGate/.test(n.outerHTML)||/welcomeTitle/.test(n.innerHTML)},
+    {id:"customer-cart",title:"My Cart",icon:"🛒",test:n=>/id="cart"/.test(n.outerHTML)},
+    {id:"customer-checkout",title:"Checkout",icon:"💳",test:n=>/custName|placeOrder/.test(n.innerHTML)},
+    {id:"customer-orders",title:"My Orders & Tracking",icon:"📦",test:n=>/trackOrderId|orderHistoryBtn/.test(n.innerHTML)}
+  ];
+  const pages=Object.fromEntries(groups.map(g=>{const page=document.createElement("section");page.className="workspace-page hidden";page.id=g.id;page.innerHTML=`<h2 class="workspace-title">${g.icon} ${g.title}</h2>`;customer.appendChild(page);return[g.id,page];}));
+  nodes.forEach(node=>{const g=groups.find(x=>x.test(node))||groups[0];pages[g.id].appendChild(node);});
+  if(trackingPanel){ pages["customer-orders"].appendChild(trackingPanel); }
+  const nav=document.createElement("nav");nav.className="workspace-nav customer-nav";nav.setAttribute("aria-label","Customer pages");
+  groups.forEach(g=>{const b=document.createElement("button");b.type="button";b.className="workspace-tab";b.dataset.target=g.id;b.textContent=`${g.icon} ${g.title}`;nav.appendChild(b);});
+  customer.parentNode.insertBefore(nav,customer);
+  pages[authPage.id]=authPage;
+  return {pages,nav,authPage};
+}
+const customerWorkspace=buildCustomerPages();
+function activateWorkspacePage(workspace,id){
+  Object.values(workspace.pages).forEach(p=>p.classList.toggle("hidden",p.id!==id));
+  workspace.nav.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.target===id));
+}
+function bindWorkspaceNav(workspace){workspace.nav.addEventListener("click",e=>{const b=e.target.closest("button[data-target]");if(!b)return;activateWorkspacePage(workspace,b.dataset.target);});}
+bindWorkspaceNav(ownerWorkspace);bindWorkspaceNav(customerWorkspace);
+activateWorkspacePage(customerWorkspace,"customer-auth-page");
+activateWorkspacePage(ownerWorkspace,"owner-overview");
+
 let customerAuthMode = "signup";
 function setCustomerAuthMode(mode) {
   customerAuthMode = mode;
@@ -126,6 +183,7 @@ $("customerAuthSwitch").onclick = () => setCustomerAuthMode(customerAuthMode ===
 function showOwner(yes) {
   ownerLoggedIn = !!yes;
   gate.classList.toggle("hidden", ownerLoggedIn);
+  ownerWorkspace.nav.classList.toggle("hidden", !ownerLoggedIn);
   ownerNodes.forEach(node => node.classList.toggle("hidden", !ownerLoggedIn || node.classList.contains("warning")));
   let logout = $("ownerLogout");
   if (ownerLoggedIn && !logout) {
@@ -186,7 +244,11 @@ async function refreshAuthState() {
   if (currentUser && !isOwner) {
     $("customerSignedInText").textContent = "Signed in as " + (currentUser.email || "customer");
     $("customerAuthTitle").textContent = "Your account";
+    customerWorkspace.nav.classList.remove("hidden");
+    activateWorkspacePage(customerWorkspace,"customer-shop");
   } else if (!currentUser) {
+    customerWorkspace.nav.classList.add("hidden");
+    activateWorkspacePage(customerWorkspace,"customer-auth-page");
     setCustomerAuthMode(customerAuthMode);
   }
   if (isOwner) {
