@@ -155,10 +155,17 @@ async function refreshAuthState() {
       return;
     }
     currentRole = profile?.role || "customer";
-    const displayName = profile?.full_name || currentUser.user_metadata?.full_name || "";
-    const displayPhone = profile?.phone || currentUser.user_metadata?.phone || "";
-    if (displayName && !$("custName").value) $("custName").value = displayName;
-    if (displayPhone && !$("custPhone").value) $("custPhone").value = displayPhone;
+    // Only customer accounts may populate the customer order form.
+    // Owner profile details must never appear as a customer's delivery name/phone.
+    if (currentRole === "customer") {
+      const displayName = profile?.full_name || currentUser.user_metadata?.full_name || "";
+      const displayPhone = profile?.phone || currentUser.user_metadata?.phone || "";
+      if (displayName && !$("custName").value) $("custName").value = displayName;
+      if (displayPhone && !$("custPhone").value) $("custPhone").value = displayPhone;
+    } else if (currentRole === "owner") {
+      $("custName").value = "";
+      $("custPhone").value = "";
+    }
   }
 
   const isOwner = !!currentUser && currentRole === "owner";
