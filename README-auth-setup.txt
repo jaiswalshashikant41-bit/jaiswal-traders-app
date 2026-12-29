@@ -1,22 +1,42 @@
-# Jaiswal Traders – Customer & Owner Authentication
+JAISWAL TRADERS — CUSTOMER + OWNER AUTHENTICATION
+===================================================
 
-## Included
-- `index.html` – refreshed responsive storefront and authentication UI
-- `jaiswal-traders-app.js` – customer sign-up/sign-in, owner role verification, and existing shop workflows
-- `supabase-auth-rls.sql` – profile trigger, role helper, RLS policies, and secure customer payment-selection RPC
+This project uses Supabase Auth. Public sign-up creates customer accounts only.
+Owner access is granted manually in the Supabase profiles table.
 
-## Setup
-1. In Supabase, open **SQL Editor** and run `supabase-auth-rls.sql`.
-2. Deploy `index.html` and `jaiswal-traders-app.js` together in the same web directory. Keep your existing `styles.css`, service worker, manifest, and icon files.
-3. In Supabase **Authentication → Providers → Email**, configure email confirmation as desired.
-4. Create your owner account from the customer registration form (or through Supabase Auth).
-5. In SQL Editor, run the owner promotion statement at the bottom of `supabase-auth-rls.sql`, replacing `owner@example.com` with the exact owner email:
-   `update public.profiles p set role = 'owner' from auth.users u where p.id = u.id and lower(u.email) = lower('owner@example.com');`
-6. Sign in through the **Owner** tab. Other new accounts remain customers.
+OWNER SETUP
+1. Create/sign in to the intended owner account through Supabase Auth.
+2. Confirm the owner account exists in Authentication > Users.
+3. In SQL Editor, promote only that exact account (replace the email below):
 
-## Important
-- Do not make owner role selectable in public sign-up. The app intentionally does not offer owner self-registration.
-- Review existing database functions (`accept_order_and_reduce_stock`, `reject_order_and_restore_stock`, `track_customer_order`, `get_customer_order_history`, and the `owner_sales_summary` view) to ensure they use appropriate `SECURITY DEFINER`/RLS protections.
-- The SQL script replaces existing RLS policies on `profiles`, `products`, `orders`, and `hsn_master` with a restrictive baseline. Back up your database and review any custom policies before running it.
-- Existing order rows are not automatically assigned to customer accounts. Only orders created after customer sign-in are linked through `customer_id`.
-- The app's public Supabase publishable key is intended for browser use; never put a service-role key in frontend code.
+   update public.profiles p
+   set role = 'owner'
+   from auth.users u
+   where p.id = u.id
+     and lower(u.email) = lower('YOUR-OWNER-EMAIL@example.com');
+
+4. Open owner.html and sign in using that account.
+5. Confirm that a normal customer account cannot see the owner dashboard.
+
+DATABASE OBJECTS EXPECTED BY THE FRONTEND
+Tables:
+- profiles (id, role, full_name, phone)
+- products (id, name, brand, description, price, purchase_price, stock, active, hsn_code, gst_rate, hsn_verified, created_at)
+- orders (customer_id, customer_name, phone, address, items, total, gst_amount, cgst_amount, sgst_amount, igst_amount, delivery_km, delivery_charge, total_amount, status, payment fields, created_at)
+- hsn_master (id, hsn_code, description, gst_rate, verified, active)
+
+View:
+- owner_sales_summary (total_sales, today_sales, monthly_sales, total_orders, pending_orders, accepted_orders, rejected_orders)
+
+RPC functions used by the app:
+- accept_order_and_reduce_stock
+- reject_order_and_restore_stock
+- set_customer_order_payment
+- track_customer_order
+- get_customer_order_history
+
+IMPORTANT DATABASE SAFETY
+This ZIP does not include a verified migration for your live Supabase schema. Do not paste a generic policy-replacement script into a production database.
+Keep RLS enabled and review policies/grants for every table, view and RPC listed above. A customer must read only their own orders; only an owner-role account may manage products, HSN records and all orders. Customer sign-up must never be able to set role='owner'.
+Review all SECURITY DEFINER functions for a fixed search_path and appropriate authorization checks. Ensure order acceptance and stock deduction happen atomically.
+The frontend publishable/anon key is public by design. Never expose a service-role key or database password.

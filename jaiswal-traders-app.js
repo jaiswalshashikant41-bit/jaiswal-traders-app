@@ -8,12 +8,11 @@ let calculatedDeliveryKm = 0;
 let deliveryLookupTimer = null;
 const $ = id => document.getElementById(id);
 window.addEventListener("error", function(e) {
-  alert("APP ERROR: " + e.message +
-        "\nLine: " + e.lineno);
+  console.error("Jaiswal Traders app error:", e.message, "Line:", e.lineno);
 });
 
 window.addEventListener("unhandledrejection", function(e) {
-  alert("APP ERROR: " + e.reason);
+  console.error("Jaiswal Traders unhandled promise rejection:", e.reason);
 });
 
 let products = [];
@@ -158,7 +157,12 @@ async function refreshAuthState() {
       $("loginMessage").textContent = "Account profile could not be checked: " + profileError.message;
       return;
     }
-    currentRole = profile?.role || "customer";
+    if (!profile) {
+      showOwner(false);
+      $("loginMessage").textContent = "Your account profile is not ready. Please contact the shop administrator.";
+      return;
+    }
+    currentRole = profile.role || "customer";
     // Only customer accounts may populate the customer order form.
     // Owner profile details must never appear as a customer's delivery name/phone.
     if (currentRole === "customer") {
@@ -530,7 +534,7 @@ if (welcomeSkipBtn) welcomeSkipBtn.onclick = () => {
   $("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-$("searchBtn").onclick = render;
+if ($("searchBtn")) $("searchBtn").onclick = render;
 async function geocodeAddress(address) {
   const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(address);
   const response = await fetch(url, { headers: { "Accept": "application/json" } });

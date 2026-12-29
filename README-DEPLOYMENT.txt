@@ -1,29 +1,50 @@
-JAISWAL TRADERS — FIXED CUSTOMER + OWNER APP PACKAGE
+JAISWAL TRADERS — CUSTOMER + OWNER APP
+======================================
 
-UPLOAD THESE FILES TO THE ROOT OF YOUR GITHUB REPOSITORY (same folder as README):
-- index.html (customer app homepage)
-- owner.html (separate owner dashboard)
-- jaiswal-traders-app.js (shared app logic)
+APP URLS
+Customer: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/
+Owner:    https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/owner.html
 
-IMPORTANT: Do not rename README-DEPLOYMENT.txt to index.html. The website homepage must be the actual index.html supplied here.
+SHOP
+Jaiswal Traders
+Sindhora Bazar, Beside Sindhora Indane Gas Agency Office,
+Varanasi, Uttar Pradesh 221208, India.
 
-DEPLOYMENT
-1. Back up your current GitHub repository.
-2. Extract this ZIP on your phone/computer.
-3. In GitHub, open the repository and upload/replace index.html, owner.html, and jaiswal-traders-app.js in the repository root.
-4. Commit the changes.
-5. In Settings > Pages, select Deploy from a branch, branch main, folder /(root), then Save.
-6. Wait for the Pages deployment to finish. Open the site and refresh it. If an old blank page remains, clear the browser cache or open in an Incognito tab.
+PROJECT FILES
+- index.html: customer storefront
+- owner.html: separate owner entry page; owner dashboard appears only after owner-role verification
+- jaiswal-traders-app.js: shared customer and owner workflows
+- styles.css: responsive shared styles
+- logo.svg, icon-192.png, icon-512.png: brand and app icons
+- manifest.webmanifest: installable web-app settings
+- sw.js: versioned service-worker cache
 
-URLS
-- Customer app: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/
-- Owner app: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/owner.html
+DEPLOY
+1. Back up the GitHub repository.
+2. Extract this ZIP.
+3. Upload ALL extracted project files to the repository root (not inside an extra nested folder).
+4. Commit to the main branch.
+5. In GitHub Settings > Pages, choose Deploy from a branch, main, /(root).
+6. Wait for deployment, then open the customer URL and owner URL above.
+7. If an older version remains, close the installed app/browser tab and clear site data/cache, then reopen.
 
-SHOP ADDRESS
-Sindhora Bazar, Beside Sindhora Indane Gas Agency Office, Varanasi, Uttar Pradesh 221208, India.
+SUPABASE
+The browser uses the Supabase publishable key in jaiswal-traders-app.js. This key is intended for browser use; never add a service-role key or private credentials.
+Keep Row Level Security enabled. Public sign-up must create customer accounts only. Owner access must be granted manually to the verified owner's profile role in Supabase. The owner page is not a security boundary by itself; database RLS is mandatory.
+The app expects the profiles, products, orders, hsn_master tables; owner_sales_summary view; and the RPC functions referenced in jaiswal-traders-app.js. These must match the database schema and policies already configured in your Supabase project. Do not run an unreviewed policy-replacement script over a live database.
 
-DELIVERY
-The app calculates delivery at Rs 50 per road kilometre. Routing uses public geocoding/routing services and is best-effort. Client-side calculation alone is not tamper-proof; production billing should validate the route and amount on a trusted server/Edge Function.
+ORDER / PAYMENT NOTES
+- Customer orders require a signed-in customer account.
+- The owner role is checked against the Supabase profiles table.
+- UPI handoff/QR generation does not prove payment receipt. The shop must verify payment before marking an order paid.
+- Delivery estimate uses ₹50 per road kilometre and public geocoding/routing services. Verify the amount before confirming an order; browser-side calculations are not tamper-proof.
 
-SECURITY
-Keep Supabase RLS enabled and do not put service-role keys or private payment credentials in browser code. Owner/customer page separation is not a replacement for database authorization.
+TEST CHECKLIST
+[ ] Customer page opens and product list loads.
+[ ] Customer can sign up, sign in and sign out.
+[ ] Customer details only fill from that customer's own profile.
+[ ] Owner account is manually promoted to role='owner' and can sign in at owner.html.
+[ ] A non-owner account is denied access to owner dashboard data.
+[ ] Owner can add products and manage orders/HSN records.
+[ ] Customer can add products to cart and submit an order.
+[ ] RLS policies and required RPC functions pass the checks in Supabase.

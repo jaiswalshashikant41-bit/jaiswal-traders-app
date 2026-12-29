@@ -1,41 +1,30 @@
-# Jaiswal Traders — source fixes
+# Jaiswal Traders — Customer and Owner Apps
 
-This package contains source-level fixes based on the uploaded project.
+This is a responsive storefront for customers and a separate owner entry page/dashboard.
 
-## Changes made
-- Fixed the out-of-stock cart check so it applies even when the cart is empty.
-- Prevented adding more copies of a product than the stock currently shown by the app.
-- Disabled the catalogue button for products with no stock.
-- Removed checkout debug alerts that exposed purchase-cost data on screen.
-- Removed purchase cost from the customer-facing order item payload.
-- Validated purchase price before saving a product.
-- Corrected delivery-charge updates so the final amount includes product subtotal, GST, and delivery.
-- Centralized cart subtotal/GST/delivery calculations and rounded line GST consistently.
-- Declared the current order ID explicitly and guarded payment selection.
-- Corrected PWA icon paths to match the icon files actually present in the repository.
-- Bumped the service-worker cache version so clients can receive the changed files.
-- Removed the duplicate Supabase library include.
-- Improved small-screen layout and keyboard focus styles.
-- Updated owner workspace copy to reflect Supabase authentication already present in the app.
+## Main files
+- `index.html` — customer storefront
+- `owner.html` — owner-only dashboard entry page
+- `jaiswal-traders-app.js` — shared application logic
+- `styles.css` — shared responsive styles
+- `logo.svg` — Jaiswal Traders brand mark
+- `manifest.webmanifest` and `sw.js` — installable PWA and versioned cache
 
-## Important limitations
-These changes do not verify or modify your live Supabase database. The following still require database-side review and testing:
-- Row Level Security (RLS) policies for products, orders, and HSN records.
-- The `accept_order_and_reduce_stock` and `reject_order_and_restore_stock` RPC functions.
-- The `track_customer_order` and `get_customer_order_history` RPC functions.
-- The `owner_sales_summary` view and its access policy.
-- Database constraints, column types, triggers, and race-safe stock deduction.
-- UPI payment verification. A UPI deep link or QR code does not prove that payment was received. The owner must verify the bank/UPI receipt or use a verified payment gateway webhook before marking an order paid.
+## Main features in the frontend
+- Customer account sign-up, sign-in and sign-out
+- Owner sign-in with server-side role lookup from Supabase `profiles`
+- Customer product search, category filtering, sorting and cart
+- Customer order placement, order tracking and history
+- Road-distance delivery estimate
+- GST/HSN display and owner HSN management
+- Owner product management, order management and sales summary
+- UPI intent/QR handoff (payment still requires independent verification)
 
 ## Deployment
-1. Keep a backup of the current GitHub repository.
-2. Extract this ZIP and replace the matching project files in the repository.
-3. Commit and push the changes to GitHub.
-4. Wait for GitHub Pages deployment to complete.
-5. Reopen the app and hard-refresh it. The service-worker cache version was bumped to v4.
-6. Test with a non-critical sample product/order before using it for live transactions.
+Upload every file from this ZIP into the root of the GitHub Pages repository. Do not upload the enclosing folder as an extra nested directory. Enable GitHub Pages from `main` and `/(root)`.
 
-## Security
-- The Supabase publishable/anon key in a browser app is expected to be public. Its safety depends on correct RLS policies.
-- Never put a Supabase service-role key, database password, or private payment credentials in browser code or GitHub.
-- Do not assume the customer tracking RPC is safe until its SQL implementation and grants have been reviewed.
+Customer URL: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/  
+Owner URL: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/owner.html
+
+## Important
+The frontend bundle cannot prove that your live Supabase tables, RLS policies, views or RPC functions are correct. Review `README-auth-setup.txt` before live orders. Never place a service-role key or private database credentials in frontend code.

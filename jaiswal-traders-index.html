@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="customer-app">
   
 <head>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#173b67">
-  <meta name="description" content="Jaiswal Traders paint shop">
+  <meta name="description" content="Shop paints, hardware and home-improvement essentials from Jaiswal Traders, Sindhora Bazar, Varanasi.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
@@ -57,13 +57,52 @@
     body.owner-app #customer,body.owner-app nav [data-page="customer"]{display:none!important}
     body.owner-app nav.tabs{display:none!important}
     .page-section-title{font-size:1.35rem;margin:18px 0 10px}
+    .shop-tools{display:grid;grid-template-columns:minmax(180px,2fr) minmax(140px,1fr) minmax(150px,1fr);gap:12px;align-items:end;margin:16px 0 6px;padding:14px;background:#fff;border:1px solid var(--jt-line);border-radius:16px}
+    .shop-tools label{margin:0;font-size:.85rem}.shop-tools input,.shop-tools select{margin-bottom:0}
+    .product{display:flex;flex-direction:column;gap:5px;min-height:220px}.product h4{margin:5px 0 0}.product-category{align-self:flex-start;border-radius:999px;background:#edf4fc;color:#245a91;padding:4px 9px;font-size:.72rem;font-weight:800}.product-brand{font-weight:650!important;color:#475569!important}.product-description{font-size:.88rem;min-height:2.6em}.product-price{font-size:1.25rem;font-weight:850;color:#173b67!important;margin-top:auto!important}.product-stock{font-size:.82rem;color:#16845b!important}.product-stock.stock-out{color:#b42318!important}.product-tax{font-size:.76rem}.product button{margin-top:7px}
+    @media(max-width:650px){.shop-tools{grid-template-columns:1fr;gap:8px}.shop-tools label{width:100%}}
 
 
+  
+/* Jaiswal Traders premium storefront refresh */
+:root{--jt-ink:#142b48;--jt-blue:#173b67;--jt-blue2:#2868a8;--jt-gold:#f2b544;--jt-bg:#f4f7fb;--jt-line:#dce5ef;--jt-muted:#64748b}
+body{background:radial-gradient(ellipse at 15% 0%,#e9f1fc 0,transparent 38%),var(--jt-bg);color:var(--jt-ink)}
+.top{background:linear-gradient(115deg,#102744 0%,#173b67 58%,#2b659f 100%);padding:20px clamp(14px,4vw,48px);position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:-90px;top:-150px;box-shadow:0 0 0 26px #ffffff09,0 0 0 54px #ffffff07;pointer-events:none}
+.brand-lockup{position:relative;z-index:1;gap:14px}.brand-logo{width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#fff,#f5d99d);border:2px solid #ffffffbb;display:grid;place-items:center;box-shadow:0 8px 22px #061a332f;overflow:hidden}.brand-logo img{width:100%;height:100%;object-fit:contain;padding:5px}
+.top h1{font-size:clamp(1.35rem,4vw,2rem);letter-spacing:.1px}.top p{font-size:.82rem;letter-spacing:.15px}
+main{width:min(1180px,calc(100% - 28px));margin:22px auto 48px}
+.welcome{background:linear-gradient(115deg,#12345b,#2868a8 72%,#367db8);border:1px solid #ffffff24;border-radius:24px;padding:clamp(22px,4vw,38px);box-shadow:0 16px 36px #173b671f;position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;border:1px solid #ffffff25;right:-65px;bottom:-135px;box-shadow:0 0 0 24px #ffffff0a,0 0 0 50px #ffffff08}
+.welcome>*{position:relative;z-index:1}.welcome h2{font-size:clamp(1.5rem,4vw,2.15rem);line-height:1.18}
+.panel,.product,.order{border-color:var(--jt-line);border-radius:18px;box-shadow:0 7px 24px #173b670a}
+.panel{padding:clamp(15px,2.5vw,23px)}
+.shop-tools{display:grid;grid-template-columns:minmax(180px,2fr) minmax(140px,1fr) minmax(150px,1fr) auto;gap:10px;align-items:end;margin:16px 0 8px;padding:14px;background:#ffffffd9;border:1px solid var(--jt-line);border-radius:17px;box-shadow:0 5px 18px #173b6708}
+.shop-tools label{margin:0;font-size:.82rem}.shop-tools input,.shop-tools select{margin-bottom:0}
+.search-submit{min-height:45px;padding-inline:22px}
+.product{padding:17px;min-height:250px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.product:hover{transform:translateY(-3px);box-shadow:0 13px 28px #173b6718;border-color:#b9cce1}
+.product-category{background:#edf4fc;color:#245a91;border:1px solid #dce9f7}
+.product-price{color:#173b67!important;font-size:1.3rem;font-weight:850}
+.product button,.primary{background:linear-gradient(115deg,#173b67,#2868a8);border:1px solid #173b67;border-radius:11px}
+.outline{border-radius:11px}
+input,textarea,select{border-color:#cbd7e5;border-radius:11px;min-height:45px}
+input:focus,textarea:focus,select:focus{outline:3px solid #93c5fd55;border-color:#3b82f6}
+.stats>div{border-radius:16px;border:1px solid var(--jt-line);box-shadow:0 6px 20px #173b670a}
+.auth-card{border-color:#d4e0ed;box-shadow:0 10px 28px #173b6710}
+.auth-mark{border-radius:14px;background:#fff3d8;color:#173b67}
+.signed-in{background:#eff8f3;border:1px solid #d5eee0}
+.page-section-title{font-weight:850;color:#173b67}
+footer{font-size:.82rem}
+@media(max-width:760px){.shop-tools{grid-template-columns:1fr 1fr}.shop-tools .shop-search{grid-column:1/-1}.search-submit{width:100%}}
+@media(max-width:480px){.shop-tools{grid-template-columns:1fr}.shop-tools .shop-search{grid-column:auto}.top{align-items:flex-start}.brand-logo{width:50px;height:50px}.welcome{border-radius:19px}.product{min-height:225px}}
+
+  </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
-<body>
+<body class="customer-app">
   <header class="top">
-    <div class="brand-lockup"><div class="brand-logo">JT</div><div><h1>Jaiswal Traders</h1><p>Paints • Hardware • Online Store</p></div></div>
+    <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Hardware • Online Store</p></div></div>
     <button id="langBtn" class="outline" type="button">हिन्दी</button>
   </header>
   <nav class="tabs" aria-label="Main navigation">
@@ -72,8 +111,21 @@
   </nav>
   <main>
     <section id="customer" class="page">
+      <div id="customerWelcomeGate" class="welcome">
+        <h2>Welcome to Jaiswal Traders</h2>
+        <p>Sign in if you are already registered, or create your customer account. You can also browse products and prices without signing in.</p>
+        <div class="welcome-actions">
+          <button class="primary" type="button" id="welcomeAuthBtn">Sign in / Sign up</button>
+          <button class="outline" type="button" id="welcomeSkipBtn">Skip and browse products</button>
+        </div>
+      </div>
       <div class="welcome"><h2 id="welcomeTitle">Welcome to Jaiswal Traders</h2><p id="welcomeText">Browse products and send your order request.</p></div>
-      <div class="row"><input id="search" type="search" placeholder="Search products"><button id="searchBtn">Search</button></div>
+      <div class="shop-tools">
+        <label class="shop-search">Search products<input id="search" type="search" placeholder="Search paints, putty, brushes, hardware..."></label><button id="searchBtn" class="primary search-submit" type="button">Search</button>
+        <label>Category<select id="categoryFilter"><option value="all">All categories</option></select></label>
+        <label>Sort by<select id="productSort"><option value="featured">Latest added</option><option value="name">Name: A to Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+      </div>
+      <p id="catalogueCount" class="hint" aria-live="polite"></p>
       <div id="catalogue" class="cards"></div>
       <h3>Your cart</h3><div id="cart"></div>
       <div class="panel">
@@ -317,6 +369,6 @@
   <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
   
   
-<script src="jaiswal-traders-app.js?v=20261229-store2"></script>
+<script src="jaiswal-traders-app.js?v=20261229-premium1"></script>
 </body>
 </html>
