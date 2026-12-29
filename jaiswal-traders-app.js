@@ -2,6 +2,10 @@ const SUPABASE_URL = "https://xmcajoyyphformkhwnaa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const JT_SHOP_ADDRESS = "Sindhora Bazar, Beside Sindhora Indane Gas Agency Office, Varanasi, Uttar Pradesh 221208, India";
+const JT_DELIVERY_RATE_PER_KM = 50;
+let calculatedDeliveryKm = 0;
+let deliveryLookupTimer = null;
 const $ = id => document.getElementById(id);
 window.addEventListener("error", function(e) {
   alert("APP ERROR: " + e.message +
@@ -163,14 +167,8 @@ async function refreshAuthState() {
       if (displayName && !$("custName").value) $("custName").value = displayName;
       if (displayPhone && !$("custPhone").value) $("custPhone").value = displayPhone;
     } else if (currentRole === "owner") {
-  // Keep owner information separate from customer information.
-  $("custName").value = "";
-  $("custPhone").value = "";
-  $("custAddress").value = "";
-
-  // Prevent browser autofill from restoring owner details.
-  $("custName").setAttribute("autocomplete", "off");
-  $("custPhone").setAttribute("autocomplete", "off");
+      $("custName").value = "";
+      $("custPhone").value = "";
     }
   }
 
@@ -356,7 +354,7 @@ function render() {
     </p>
   `).join("") || '<p class="hint">Your cart is empty.</p>';
 
-  const km = Number($("deliveryKm").value || 0);
+  const km = calculatedDeliveryKm;
   const bill = calculateCartBill(cart, km > 0 ? km * 50 : 0);
 
   $("productSubtotal").textContent = money(bill.subtotal);
@@ -481,15 +479,64 @@ ${(Array.isArray(o.items) ? o.items : []).map(x => `
   $("orderCount").textContent = orders.length;
 }
 
+
+// Customer welcome: sign-up/sign-in or browse the public catalogue without an account.
+const welcomeAuthBtn = $("welcomeAuthBtn");
+const welcomeSkipBtn = $("welcomeSkipBtn");
+if (welcomeAuthBtn) welcomeAuthBtn.onclick = () => {
+  const auth = $("customerAuth");
+  if (auth) auth.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+if (welcomeSkipBtn) welcomeSkipBtn.onclick = () => {
+  const gate = $("customerWelcomeGate");
+  if (gate) gate.classList.add("hidden");
+  $("catalogue")?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
 $("searchBtn").onclick = render;
-$("deliveryKm").addEventListener("input", () => {
-  const rawKm = $("deliveryKm").value;
-  const km = rawKm === "" ? 0 : Number(rawKm);
-  const bill = calculateCartBill(cart, Number.isFinite(km) && km > 0 ? km * 50 : 0);
-  $("productSubtotal").textContent = money(bill.subtotal);
-  $("gstEstimate").textContent = money(bill.gst);
-  $("deliveryEstimate").textContent = money(bill.delivery);
-  $("finalEstimate").textContent = money(bill.total);
+async function geocodeAddress(address) {
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(address);
+  const response = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!response.ok) throw new Error("Address lookup is temporarily unavailable.");
+  const rows = await response.json();
+  if (!rows.length) throw new Error("Could not find this delivery address. Please add locality, city and PIN code.");
+  return { lat: Number(rows[0].lat), lon: Number(rows[0].lon) };
+}
+async function calculateRoadDelivery(address) {
+  const status = $("deliveryStatus");
+  status.textContent = "Calculating road distance…";
+  calculatedDeliveryKm = 0;
+  $("deliveryKm").value = "";
+  render();
+  try {
+    const [origin, destination] = await Promise.all([
+      geocodeAddress(JT_SHOP_ADDRESS), geocodeAddress(address + ", India")
+    ]);
+    const routeUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${destination.lon},${destination.lat}?overview=false`;
+    const response = await fetch(routeUrl);
+    if (!response.ok) throw new Error("Road distance service is unavailable.");
+    const data = await response.json();
+    if (data.code !== "Ok" || !data.routes?.length) throw new Error("No driving route found for this address.");
+    calculatedDeliveryKm = Math.ceil((data.routes[0].distance / 1000) * 10) / 10;
+    $("deliveryKm").value = calculatedDeliveryKm.toFixed(1);
+    status.textContent = `Road distance: ${calculatedDeliveryKm.toFixed(1)} km · Fixed delivery rate ₹50/km · Charge ${money(calculatedDeliveryKm * JT_DELIVERY_RATE_PER_KM)}`;
+    render();
+  } catch (error) {
+    calculatedDeliveryKm = 0;
+    status.textContent = error.message + " Please check the address and try again.";
+    render();
+  }
+}
+$("custAddress").addEventListener("blur", () => {
+  const address = $("custAddress").value.trim();
+  if (address.length >= 12) calculateRoadDelivery(address);
+});
+$("custAddress").addEventListener("input", () => {
+  clearTimeout(deliveryLookupTimer);
+  deliveryLookupTimer = setTimeout(() => {
+    const address = $("custAddress").value.trim();
+    if (address.length >= 12) calculateRoadDelivery(address);
+  }, 1400);
 });
 $("search").addEventListener("input", render);
 
@@ -964,14 +1011,14 @@ $("placeOrder").onclick = async () => {
     return;
   }
 
-  const km = Number($("deliveryKm").value);
+  const km = calculatedDeliveryKm;
 
   if (!Number.isFinite(km) || km <= 0) {
     alert("Please enter a valid delivery distance in kilometres.");
     return;
   }
 
-  const deliveryCharge = Math.round((km * 50 + Number.EPSILON) * 100) / 100;
+  const deliveryCharge = Math.round((km * JT_DELIVERY_RATE_PER_KM + Number.EPSILON) * 100) / 100;
   const bill = calculateCartBill(cart, deliveryCharge);
   const total = bill.subtotal;
   const gstAmount = bill.gst;
@@ -1023,6 +1070,8 @@ $("placeOrder").onclick = async () => {
   $("custPhone").value = "";
   $("custAddress").value = "";
   $("deliveryKm").value = "";
+  calculatedDeliveryKm = 0;
+  if ($("deliveryStatus")) $("deliveryStatus").textContent = "Enter complete delivery address to calculate road distance.";
   $("deliveryEstimate").textContent = "₹0.00";
   $("productSubtotal").textContent = "₹0.00";
   $("gstEstimate").textContent = "₹0.00";
