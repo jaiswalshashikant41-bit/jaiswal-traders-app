@@ -435,3 +435,23 @@ select:focus-visible {
     font-size: 18px;
   }
 }
+
+/* Product photography and polished shared storefront/owner presentation */
+.product{display:flex;flex-direction:column;gap:7px;border-radius:20px;padding:14px;min-height:100%;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)}
+.product-image-wrap{height:190px;width:100%;display:grid;place-items:center;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#f0f5fb,#e5edf7);border:1px solid #e3ebf5;margin-bottom:5px}
+.product-image{width:100%;height:100%;object-fit:contain;padding:10px;transition:transform .25s ease}
+.product:hover .product-image{transform:scale(1.04)}
+.product-image-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:#7b8da5;font-size:2rem}
+.product-image-placeholder small{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.product-image-wrap.image-missing{background:linear-gradient(145deg,#f0f5fb,#e5edf7)}
+.product-category{margin-top:3px}
+.product h4{font-size:1.05rem;line-height:1.35}
+.product-price{font-size:1.35rem!important;font-weight:850;color:#174a7e!important}
+.product button{margin-top:auto;min-height:45px;border-radius:12px}
+.owner-product-row{display:flex;align-items:flex-start;gap:14px;background:linear-gradient(120deg,#fff,#f8fbff);border:1px solid #e3ebf5;border-radius:16px}
+.owner-product-image,.owner-product-placeholder{width:88px;height:88px;flex:0 0 88px;border-radius:13px;object-fit:contain;background:#edf3fa;padding:6px}
+.owner-product-placeholder{display:grid;place-items:center;font-size:2rem}
+.owner-product-details{min-width:0;flex:1}
+.image-preview{display:block;max-width:190px;max-height:160px;object-fit:contain;padding:8px;border:1px solid #dce6f2;border-radius:14px;background:#f6f9fd;margin:10px 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:480px){.product-image-wrap{height:155px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{padding:10px}.product h4{font-size:.94rem}.product p{font-size:.82rem}.owner-product-row{gap:10px}.owner-product-image,.owner-product-placeholder{width:68px;height:68px;flex-basis:68px}}

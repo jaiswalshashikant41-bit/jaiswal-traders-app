@@ -48,3 +48,14 @@ TEST CHECKLIST
 [ ] Owner can add products and manage orders/HSN records.
 [ ] Customer can add products to cart and submit an order.
 [ ] RLS policies and required RPC functions pass the checks in Supabase.
+
+PRODUCT PHOTOS (UPDATED)
+1. In Supabase Dashboard > SQL Editor, run supabase-product-images.sql once.
+   It adds products.image_url and creates the public-read product-images bucket.
+   Owner-only upload/update/delete policies use profiles.id = auth.uid() and role='owner'.
+2. Open owner.html, sign in as the owner, and add a product. Paste a direct image URL
+   or choose a JPG/PNG/WebP image up to 5 MB. The preview appears before saving.
+3. Customer catalogue and owner product list both show the saved photo. A missing or
+   inaccessible image will not break the product card; the card retains its layout.
+4. Re-deploy all files from this folder to the repository root. If the installed PWA
+   still shows the previous UI, clear its site data/cache and reopen it.

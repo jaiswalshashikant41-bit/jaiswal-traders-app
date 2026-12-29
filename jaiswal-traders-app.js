@@ -288,7 +288,7 @@ $("ownerLogin").onclick = login;
 async function loadProducts() {
   const productColumns = ownerLoggedIn
     ? "*"
-    : "id, name, brand, description, price, stock, active, hsn_code, gst_rate, hsn_verified";
+    : "id, name, brand, description, price, stock, active, hsn_code, gst_rate, hsn_verified, image_url";
 
   const { data, error } = await db
     .from("products")
@@ -375,6 +375,9 @@ function render() {
   $("catalogueCount").textContent = `${visibleProducts.length} product${visibleProducts.length === 1 ? "" : "s"} found`;
   $("catalogue").innerHTML = visibleProducts.map(p => `
       <article class="product">
+        <div class="product-image-wrap">
+          ${p.image_url ? `<img class="product-image" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.closest('.product-image-wrap').classList.add('image-missing');this.remove()">` : `<div class="product-image-placeholder"><span>🛍️</span><small>Product image</small></div>`}
+        </div>
         <span class="product-category">${esc(getProductCategory(p))}</span>
         <h4>${esc(p.name)}</h4>
         ${p.brand ? `<p class="product-brand">${esc(p.brand)}</p>` : ""}
@@ -410,8 +413,9 @@ function render() {
   const margin = sellingPrice - purchasePrice;
 
   return `
-    <div class="order">
-      <b>${esc(p.name)}</b> · ${esc(p.brand || "")}
+    <div class="order owner-product-row">
+      ${p.image_url ? `<img class="owner-product-image" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="owner-product-placeholder">🛍️</div>`}
+      <div class="owner-product-details"><b>${esc(p.name)}</b> · ${esc(p.brand || "")}
       <p>Selling price: ${money(sellingPrice)}</p>
       <p>Purchase price: ${
         hasPurchasePrice ? money(purchasePrice) : "Not entered"
@@ -420,7 +424,7 @@ function render() {
         hasPurchasePrice ? money(margin) : "Not available"
       }</p>
       <p>Stock: ${stock}</p>
-      <button class="outline" data-delete="${esc(p.id)}">Delete</button>
+      <button class="outline" data-delete="${esc(p.id)}">Delete</button></div>
     </div>
   `;
 }).join("") || '<p class="hint">No products yet.</p>';
@@ -611,6 +615,23 @@ $("cart").addEventListener("click", e => {
   cart.splice(Number(b.dataset.remove), 1);
   render();
 });
+
+// Product photo preview for the owner form.
+$("pImageFile")?.addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  const preview = $("productImagePreview");
+  if (!file || !preview) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+    alert("Choose a JPG, PNG or WebP image under 5 MB."); event.target.value = ""; return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+});
+$("pImageUrl")?.addEventListener("change", event => {
+  const preview = $("productImagePreview");
+  if (event.target.value.trim() && preview) { preview.src = event.target.value.trim(); preview.classList.remove("hidden"); }
+});
+
 // Save a new product
 
 // Save a new product with HSN and GST
@@ -657,10 +678,24 @@ $("addProduct").onclick = async () => {
     return;
   }
 
+let imageUrl = $("pImageUrl").value.trim();
+  const imageFile = $("pImageFile").files?.[0];
+  if (imageFile) {
+    if (!/^image\/(jpeg|png|webp)$/.test(imageFile.type) || imageFile.size > 5 * 1024 * 1024) {
+      alert("Choose a JPG, PNG or WebP image under 5 MB."); return;
+    }
+    const safeName = imageFile.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
+    const filePath = `${Date.now()}-${safeName}`;
+    const upload = await db.storage.from("product-images").upload(filePath, imageFile, { upsert: true, contentType: imageFile.type });
+    if (upload.error) return alert(`Photo upload failed: ${upload.error.message}. Check that the public product-images storage bucket exists.`);
+    imageUrl = db.storage.from("product-images").getPublicUrl(filePath).data.publicUrl;
+  }
+
 const { error } = await db.from("products").insert({
   name,
   brand,
   description,
+  image_url: imageUrl || null,
   price,
   purchase_price: purchasePrice,
   stock,
@@ -677,12 +712,16 @@ if (error) return message(error);
   "pName",
   "pBrand",
   "pDescription",
+  "pImageUrl",
   "pPrice",
   "pPurchasePrice",
   "pStock"
 ].forEach(id => $(id).value = "");
 
 $("pHsn").value = "";
+$("pImageFile").value = "";
+$("productImagePreview").src = "";
+$("productImagePreview").classList.add("hidden");
 
 await loadProducts();
 
