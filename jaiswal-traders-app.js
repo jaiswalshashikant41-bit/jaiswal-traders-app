@@ -265,8 +265,15 @@ async function login() {
       await db.auth.signOut();
       throw new Error("This account does not have owner access. Use the customer sign-in instead.");
     }
+    // The role was just verified from Supabase. Reveal the owner app immediately;
+    // refreshAuthState then reloads the session/profile and owner data.
+    currentUser = userData.user;
+    currentRole = "owner";
+    showOwner(true);
+    $("loginMessage").textContent = "Owner access verified. Loading dashboard...";
     await refreshAuthState();
   } catch (error) {
+    showOwner(false);
     $("loginMessage").textContent = error.message || "Could not sign in.";
   } finally {
     $("ownerLogin").disabled = false;
@@ -288,6 +295,7 @@ async function loadProducts() {
   if (error) return message(error);
 
   products = data || [];
+  refreshCategoryOptions();
   render();
 }
 
@@ -329,23 +337,52 @@ async function loadSalesSummary() {
   $("rejectedOrders").textContent = data.rejected_orders;
 }
 
-function render() {
-  const q = ($("search").value || "").toLowerCase();
+function getProductCategory(p) {
+  const value = `${p.name || ""} ${p.brand || ""} ${p.description || ""}`.toLowerCase();
+  if (/brush|roller|sandpaper|scraper|putty knife|painting tool/.test(value)) return "Painting tools";
+  if (/putty|wall care|primer|undercoat|sealer|waterproof/.test(value)) return "Wall care & primer";
+  if (/enamel|emulsion|distemper|paint|shyne|ultima|apex|tractor/.test(value)) return "Paints";
+  if (/pipe|tap|fitting|switch|wire|nail|screw|lock|hinge|hardware/.test(value)) return "Hardware";
+  return "Other products";
+}
 
-  $("catalogue").innerHTML = products
-    .filter(p => (p.name + " " + (p.brand || "")).toLowerCase().includes(q))
-    .map(p => `
+function refreshCategoryOptions() {
+  const select = $("categoryFilter");
+  if (!select) return;
+  const current = select.value || "all";
+  const categories = [...new Set(products.map(getProductCategory))].sort();
+  select.innerHTML = '<option value="all">All categories</option>' +
+    categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  select.value = categories.includes(current) ? current : "all";
+}
+
+function render() {
+  const q = ($("search").value || "").trim().toLowerCase();
+  const category = $("categoryFilter")?.value || "all";
+  const sort = $("productSort")?.value || "featured";
+  let visibleProducts = products.filter(p => {
+    const searchable = `${p.name || ""} ${p.brand || ""} ${p.description || ""} ${p.hsn_code || ""}`.toLowerCase();
+    return searchable.includes(q) && (category === "all" || getProductCategory(p) === category);
+  });
+  if (sort === "name") visibleProducts.sort((a,b) => String(a.name).localeCompare(String(b.name)));
+  if (sort === "price-low") visibleProducts.sort((a,b) => Number(a.price || 0) - Number(b.price || 0));
+  if (sort === "price-high") visibleProducts.sort((a,b) => Number(b.price || 0) - Number(a.price || 0));
+
+  $("catalogueCount").textContent = `${visibleProducts.length} product${visibleProducts.length === 1 ? "" : "s"} found`;
+  $("catalogue").innerHTML = visibleProducts.map(p => `
       <article class="product">
+        <span class="product-category">${esc(getProductCategory(p))}</span>
         <h4>${esc(p.name)}</h4>
-        <p>${esc(p.brand || "")}</p>
-        <p><b>${money(p.price)}</b></p>
-        <p>Stock available: ${Math.max(0, Number(p.stock || 0))}</p>
-        <button class="primary" data-add="${esc(p.id)}"
-          ${Number(p.stock || 0) <= 0 ? "disabled" : ""}>
+        ${p.brand ? `<p class="product-brand">${esc(p.brand)}</p>` : ""}
+        ${p.description ? `<p class="product-description">${esc(p.description)}</p>` : ""}
+        <p class="product-price">${money(p.price)}</p>
+        <p class="product-stock ${Number(p.stock || 0) <= 0 ? "stock-out" : ""}">${Number(p.stock || 0) <= 0 ? "Currently unavailable" : `${Math.max(0, Number(p.stock || 0))} in stock`}</p>
+        ${p.hsn_code ? `<p class="product-tax">HSN ${esc(p.hsn_code)} · GST ${Number(p.gst_rate || 0)}%</p>` : ""}
+        <button class="primary" data-add="${esc(p.id)}" ${Number(p.stock || 0) <= 0 ? "disabled" : ""}>
           ${Number(p.stock || 0) <= 0 ? "Out of stock" : "Add to cart"}
         </button>
       </article>
-    `).join("") || '<p class="hint">No products available.</p>';
+    `).join("") || '<p class="hint">No products match your search. Try another name or category.</p>';
 
   $("cart").innerHTML = cart.map((p, i) => `
     <p>
@@ -539,6 +576,8 @@ $("custAddress").addEventListener("input", () => {
   }, 1400);
 });
 $("search").addEventListener("input", render);
+$("categoryFilter").addEventListener("change", render);
+$("productSort").addEventListener("change", render);
 
 // Add product to cart
 $("catalogue").addEventListener("click", e => {
