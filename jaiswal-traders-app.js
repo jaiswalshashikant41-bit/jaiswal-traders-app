@@ -163,8 +163,14 @@ async function refreshAuthState() {
       if (displayName && !$("custName").value) $("custName").value = displayName;
       if (displayPhone && !$("custPhone").value) $("custPhone").value = displayPhone;
     } else if (currentRole === "owner") {
-      $("custName").value = "";
-      $("custPhone").value = "";
+  // Keep owner information separate from customer information.
+  $("custName").value = "";
+  $("custPhone").value = "";
+  $("custAddress").value = "";
+
+  // Prevent browser autofill from restoring owner details.
+  $("custName").setAttribute("autocomplete", "off");
+  $("custPhone").setAttribute("autocomplete", "off");
     }
   }
 
