@@ -76,9 +76,18 @@ gate.innerHTML = `
   <label>Email address<input id="ownerEmail" type="email" autocomplete="username" placeholder="owner@example.com"></label>
   <label>Password<input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Your password"></label>
   <button id="ownerLogin" class="primary" type="button">Sign in to dashboard</button>
+  <button id="ownerSessionLogout" class="outline hidden" type="button">Sign out of current account</button>
   <p id="loginMessage" class="hint" aria-live="polite"></p>
 `;
 ownerSection.prepend(gate);
+const ownerSessionLogout = document.getElementById("ownerSessionLogout");
+if (ownerSessionLogout) ownerSessionLogout.onclick = async () => {
+  const { error } = await db.auth.signOut();
+  if (error) return message(error);
+  currentUser = null;
+  currentRole = null;
+  await refreshAuthState();
+};
 
 const customerAuth = document.createElement("section");
 customerAuth.id = "customerAuth";
@@ -177,15 +186,27 @@ async function refreshAuthState() {
   }
 
   const isOwner = !!currentUser && currentRole === "owner";
+  const isCustomer = !!currentUser && currentRole === "customer";
+  // Each entry URL has one intended role: customer storefront or owner dashboard.
+  // Keep the first-screen authentication gate closed until Supabase verifies that role.
+  const customerEntry = document.body.classList.contains("customer-app");
+  const ownerEntry = document.body.classList.contains("owner-app");
+  const allowedHere = (customerEntry && isCustomer) || (ownerEntry && isOwner);
+  document.body.classList.toggle("auth-locked", !allowedHere);
   showOwner(isOwner);
+  const ownerSessionLogout = $("ownerSessionLogout");
+  if (ownerSessionLogout) ownerSessionLogout.classList.toggle("hidden", !(ownerEntry && currentUser && !isOwner));
   $("customerAuthFields").classList.toggle("hidden", !!currentUser);
   $("customerAuthSubmit").classList.toggle("hidden", !!currentUser);
   $("customerAuthSwitch").classList.toggle("hidden", !!currentUser);
-  $("customerSignedIn").classList.toggle("hidden", !currentUser || isOwner);
+  $("customerSignedIn").classList.toggle("hidden", !currentUser || (isOwner && ownerEntry));
   $("customerAuthIntro").classList.toggle("hidden", !!currentUser);
   if (currentUser && !isOwner) {
     $("customerSignedInText").textContent = "Signed in as " + (currentUser.email || "customer");
     $("customerAuthTitle").textContent = "Your account";
+  } else if (currentUser && isOwner && customerEntry) {
+    $("customerSignedInText").textContent = "This is an owner account. Open the Owner Dashboard or sign out to use a customer account.";
+    $("customerAuthTitle").textContent = "Different account type";
   } else if (!currentUser) {
     setCustomerAuthMode(customerAuthMode);
   }
