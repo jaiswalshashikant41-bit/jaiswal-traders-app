@@ -515,3 +515,12 @@ footer{background:linear-gradient(90deg,#062d55,#07549a)!important;color:#eaf4ff
 .hint{color:#697b91!important}
 @media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto 32px}.welcome{border-radius:19px!important}.panel{padding:15px!important}.product{padding:11px!important}.product-image-wrap{height:150px!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Jaiswal Traders paint-shop visual identity */
+body{background:linear-gradient(rgba(247,250,255,.91),rgba(247,250,255,.95)),url("paint-shop-background.png") center top/cover fixed;color:#173452}
+.top{background:linear-gradient(110deg,#12355c 0%,#1766a6 58%,#0c4778 100%);border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#ef3f36,#ffbd2e,#16a085,#1766a6) 1}
+.auth-card{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:4px solid #f0b52d}
+.primary{background:linear-gradient(110deg,#145b97,#087bb5);border-color:#145b97}
+.product{overflow:hidden}
+.product:before{content:"";display:block;height:5px;border-radius:8px;background:linear-gradient(90deg,#e94138 0 25%,#f5bd35 25% 50%,#159d88 50% 75%,#1766a6 75%)}
+@media(max-width:650px){body{background-attachment:scroll}}

@@ -28,3 +28,6 @@ Owner URL: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/owner.h
 
 ## Important
 The frontend bundle cannot prove that your live Supabase tables, RLS policies, views or RPC functions are correct. Review `README-auth-setup.txt` before live orders. Never place a service-role key or private database credentials in frontend code.
+
+
+See README-BREVO-SMTP.txt for Brevo SMTP setup and reporting data requirements. Customer registration/order phone fields enforce 10-digit Indian mobile format. Paint-shop background artwork is included in paint-shop-background.png.

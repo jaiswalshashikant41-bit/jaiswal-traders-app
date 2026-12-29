@@ -76,18 +76,9 @@ gate.innerHTML = `
   <label>Email address<input id="ownerEmail" type="email" autocomplete="username" placeholder="owner@example.com"></label>
   <label>Password<input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Your password"></label>
   <button id="ownerLogin" class="primary" type="button">Sign in to dashboard</button>
-  <button id="ownerSessionLogout" class="outline hidden" type="button">Sign out of current account</button>
   <p id="loginMessage" class="hint" aria-live="polite"></p>
 `;
 ownerSection.prepend(gate);
-const ownerSessionLogout = document.getElementById("ownerSessionLogout");
-if (ownerSessionLogout) ownerSessionLogout.onclick = async () => {
-  const { error } = await db.auth.signOut();
-  if (error) return message(error);
-  currentUser = null;
-  currentRole = null;
-  await refreshAuthState();
-};
 
 const customerAuth = document.createElement("section");
 customerAuth.id = "customerAuth";
@@ -186,27 +177,15 @@ async function refreshAuthState() {
   }
 
   const isOwner = !!currentUser && currentRole === "owner";
-  const isCustomer = !!currentUser && currentRole === "customer";
-  // Each entry URL has one intended role: customer storefront or owner dashboard.
-  // Keep the first-screen authentication gate closed until Supabase verifies that role.
-  const customerEntry = document.body.classList.contains("customer-app");
-  const ownerEntry = document.body.classList.contains("owner-app");
-  const allowedHere = (customerEntry && isCustomer) || (ownerEntry && isOwner);
-  document.body.classList.toggle("auth-locked", !allowedHere);
   showOwner(isOwner);
-  const ownerSessionLogout = $("ownerSessionLogout");
-  if (ownerSessionLogout) ownerSessionLogout.classList.toggle("hidden", !(ownerEntry && currentUser && !isOwner));
   $("customerAuthFields").classList.toggle("hidden", !!currentUser);
   $("customerAuthSubmit").classList.toggle("hidden", !!currentUser);
   $("customerAuthSwitch").classList.toggle("hidden", !!currentUser);
-  $("customerSignedIn").classList.toggle("hidden", !currentUser || (isOwner && ownerEntry));
+  $("customerSignedIn").classList.toggle("hidden", !currentUser || isOwner);
   $("customerAuthIntro").classList.toggle("hidden", !!currentUser);
   if (currentUser && !isOwner) {
     $("customerSignedInText").textContent = "Signed in as " + (currentUser.email || "customer");
     $("customerAuthTitle").textContent = "Your account";
-  } else if (currentUser && isOwner && customerEntry) {
-    $("customerSignedInText").textContent = "This is an owner account. Open the Owner Dashboard or sign out to use a customer account.";
-    $("customerAuthTitle").textContent = "Different account type";
   } else if (!currentUser) {
     setCustomerAuthMode(customerAuthMode);
   }
@@ -224,14 +203,15 @@ $("customerAuthSubmit").onclick = async () => {
   const email = $("customerEmail").value.trim();
   const password = $("customerPassword").value;
   const fullName = $("authCustomerName").value.trim();
-  const phone = $("authCustomerPhone").value.trim();
+  const phone = $("authCustomerPhone").value.replace(/\D/g, "");
   const button = $("customerAuthSubmit");
   if (!email || !password || password.length < 8) {
     $("customerAuthMessage").textContent = "Enter a valid email and a password with at least 8 characters.";
     return;
   }
-  if (customerAuthMode === "signup" && (!fullName || !phone)) {
-    $("customerAuthMessage").textContent = "Please enter your name and mobile number.";
+  if (customerAuthMode === "signup" && (!fullName || !/^[6-9]\d{9}$/.test(phone))) {
+    $("customerAuthMessage").textContent = "Enter your name and a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.";
+    $("authCustomerPhone").focus();
     return;
   }
   button.disabled = true;
@@ -1178,7 +1158,7 @@ $("placeOrder").onclick = async () => {
     return;
   }
   const name = $("custName").value.trim();
-  const phone = $("custPhone").value.trim();
+  const phone = $("custPhone").value.replace(/\D/g, "");
   const address = $("custAddress").value.trim();
 
   if (!cart.length) {
@@ -1186,8 +1166,13 @@ $("placeOrder").onclick = async () => {
     return;
   }
 
-  if (!name || !phone || !address) {
-    alert("Enter your name, mobile number and address.");
+  if (!name || !address) {
+    alert("Enter your name and delivery address.");
+    return;
+  }
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    alert("Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.");
+    $("custPhone").focus();
     return;
   }
 

@@ -188,23 +188,9 @@ footer{background:linear-gradient(90deg,#062d55,#07549a)!important;color:#eaf4ff
 @media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto 32px}.welcome{border-radius:19px!important}.panel{padding:15px!important}.product{padding:11px!important}.product-image-wrap{height:150px!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
-
-/* Authentication is the first screen; application areas unlock only after role verification. */
-body.auth-locked main{min-height:calc(100vh - 190px);display:flex;align-items:flex-start;justify-content:center;padding-top:clamp(24px,8vh,76px)}
-body.auth-locked #customer{width:100%;max-width:560px}
-body.customer-app.auth-locked #customer > :not(#customerAuth){display:none!important}
-body.customer-app.auth-locked #customerAuth{display:block!important;width:100%;margin:0 auto}
-body.customer-app.auth-locked #owner{display:none!important}
-body.customer-app nav.tabs{display:none!important}
-body.owner-app.auth-locked #customer{display:none!important}
-body.owner-app.auth-locked #owner{display:block!important;width:100%;max-width:560px;margin:0 auto}
-body.owner-app.auth-locked #ownerGate{display:block!important;margin:0 auto}
-body.owner-app.auth-locked #owner > :not(#ownerGate){display:none!important}
-body.owner-app.auth-locked #ownerLogout{display:none!important}
-.auth-card{padding:clamp(20px,4vw,30px);border-radius:22px;background:linear-gradient(145deg,#fff,#f5f8fc)}
   </style>
 </head>
-<body class="customer-app auth-locked">
+<body class="customer-app">
   <header class="top">
     <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Colours • Hardware • Home Care</p></div></div>
     <button id="langBtn" class="outline" type="button">हिन्दी</button>
@@ -217,9 +203,10 @@ body.owner-app.auth-locked #ownerLogout{display:none!important}
     <section id="customer" class="page">
       <div id="customerWelcomeGate" class="welcome">
         <h2>Welcome to Jaiswal Traders</h2>
-        <p>Sign in or create your customer account to enter the shop, place orders and manage your purchases.</p>
+        <p>Sign in if you are already registered, or create your customer account. You can also browse products and prices without signing in.</p>
         <div class="welcome-actions">
           <button class="primary" type="button" id="welcomeAuthBtn">Sign in / Sign up</button>
+          <button class="outline" type="button" id="welcomeSkipBtn">Skip and browse products</button>
         </div>
       </div>
       <div class="welcome"><h2 id="welcomeTitle">Welcome to Jaiswal Traders</h2><p id="welcomeText">Browse products and send your order request.</p></div>
@@ -235,7 +222,7 @@ body.owner-app.auth-locked #ownerLogout{display:none!important}
         <h3>Delivery and payment</h3>
         <p>Delivery is calculated automatically at ₹50 per road kilometre from our shop. UPI prepaid is supported. Cash on delivery is available only after at least 75% advance payment.</p>
         <label>Your name <input id="custName" placeholder="Customer name"></label>
-        <label>Mobile number <input id="custPhone" inputmode="tel" placeholder="Mobile number"></label>
+        <label>Mobile number <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></label>
         <label>Delivery address
   <textarea id="custAddress" placeholder="Full delivery address"></textarea>
 </label>
@@ -283,8 +270,8 @@ body.owner-app.auth-locked #ownerLogout{display:none!important}
   <label>Mobile Number
     <input
       id="trackPhone"
-      type="tel"
-      placeholder="Enter your mobile number"
+      type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="[6-9][0-9]{9}"
+      placeholder="Enter 10-digit mobile number"
     >
   </label>
 
@@ -477,6 +464,6 @@ body.owner-app.auth-locked #ownerLogout{display:none!important}
   <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
   
   
-<script src="jaiswal-traders-app.js?v=20261229-authfirst1"></script>
+<script src="jaiswal-traders-app.js?v=20261229-paintstudio2"></script>
 </body>
 </html>
