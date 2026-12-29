@@ -1,32 +1,29 @@
-JAISWAL TRADERS — CUSTOMER + OWNER APP UPDATE
+JAISWAL TRADERS — FIXED CUSTOMER + OWNER APP PACKAGE
 
-FILES
-- customer.html: customer storefront entry point (browse, customer authentication, cart, orders).
-- owner.html: separate owner dashboard entry point.
-- jaiswal-traders-app.js: shared application logic.
-- jaiswal-traders-index.html: customer storefront copy for the existing GitHub Pages homepage.
+UPLOAD THESE FILES TO THE ROOT OF YOUR GITHUB REPOSITORY (same folder as README):
+- index.html (customer app homepage)
+- owner.html (separate owner dashboard)
+- jaiswal-traders-app.js (shared app logic)
 
-SHOP START ADDRESS
+IMPORTANT: Do not rename README-DEPLOYMENT.txt to index.html. The website homepage must be the actual index.html supplied here.
+
+DEPLOYMENT
+1. Back up your current GitHub repository.
+2. Extract this ZIP on your phone/computer.
+3. In GitHub, open the repository and upload/replace index.html, owner.html, and jaiswal-traders-app.js in the repository root.
+4. Commit the changes.
+5. In Settings > Pages, select Deploy from a branch, branch main, folder /(root), then Save.
+6. Wait for the Pages deployment to finish. Open the site and refresh it. If an old blank page remains, clear the browser cache or open in an Incognito tab.
+
+URLS
+- Customer app: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/
+- Owner app: https://jaiswalshashikant41-bit.github.io/jaiswal-traders-app/owner.html
+
+SHOP ADDRESS
 Sindhora Bazar, Beside Sindhora Indane Gas Agency Office, Varanasi, Uttar Pradesh 221208, India.
 
 DELIVERY
-- Fixed rate in application: Rs 50 per road kilometre.
-- Distance is calculated from the shop address to the customer's entered address using Nominatim geocoding and the public OSRM driving-route service.
-- The distance field is read-only; owner UI does not provide a delivery-rate editor.
-- Road routing/geocoding depends on third-party public services and internet availability. Public endpoints are best-effort and have usage policies; for a production/high-volume shop, use a paid routing provider or your own routing service.
-- IMPORTANT SECURITY: client-side code alone cannot enforce an unchangeable delivery charge. A technically skilled user can alter browser requests. For tamper-resistant billing, add a Supabase Edge Function/server-side route calculation and validate the delivery charge before inserting orders. Do not treat client calculated charges as a security boundary.
+The app calculates delivery at Rs 50 per road kilometre. Routing uses public geocoding/routing services and is best-effort. Client-side calculation alone is not tamper-proof; production billing should validate the route and amount on a trusted server/Edge Function.
 
-DEPLOYMENT
-1. Back up the GitHub repository and Supabase database.
-2. Upload jaiswal-traders-app.js and jaiswal-traders-index.html to the repository root, replacing the old copies.
-3. Upload owner.html to the repository root.
-4. GitHub Pages homepage remains index.html. If your repo homepage is index.html, copy the contents of jaiswal-traders-index.html into index.html (or rename the customer file to index.html).
-5. Customer storefront: https://YOUR-GITHUB-PAGES-SITE/ (or /customer.html).
-6. Owner dashboard: https://YOUR-GITHUB-PAGES-SITE/owner.html. Share this URL only with the owner.
-7. In Supabase, keep owner role restricted to the manually promoted owner account. Customer accounts remain role=customer.
-8. Test address routing with multiple real addresses before accepting paid orders. Confirm route distance manually; route services can return different paths.
-
-SEPARATION NOTE
-Customer and owner have separate entry pages and separate page visibility. Both still use the same Supabase project and shared JavaScript. Security must continue to be enforced by Supabase RLS, not by hiding a page.
-
-This package does not change your Supabase schema or SQL policies.
+SECURITY
+Keep Supabase RLS enabled and do not put service-role keys or private payment credentials in browser code. Owner/customer page separation is not a replacement for database authorization.
