@@ -99,10 +99,72 @@ footer{font-size:.82rem}
 
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+/* Jaiswal Traders Paint Studio — brand-inspired paint retail theme.
+   Inspired by the energetic red/white of Asian Paints and blue/yellow colour cues
+   commonly associated with Dulux; this is an independent Jaiswal Traders design. */
+:root{
+ --jt-ink:#18263d;--jt-blue:#07549a;--jt-blue-deep:#073765;--jt-red:#e32636;
+ --jt-yellow:#ffc928;--jt-orange:#f28c28;--jt-ivory:#fffdf8;--jt-bg:#f4f7fb;
+ --jt-line:#dce5ef;--jt-muted:#64748b;--jt-paint-shadow:0 12px 32px rgba(12,48,86,.10)
+}
+html{background:#f4f7fb;scroll-behavior:smooth}
+body{color:var(--jt-ink)!important;background:
+ radial-gradient(ellipse at 4% 8%,rgba(255,201,40,.13),transparent 25%),
+ radial-gradient(ellipse at 96% 18%,rgba(227,38,54,.08),transparent 24%),
+ linear-gradient(180deg,#f7faff 0%,#f3f6fa 54%,#fffdf8 100%)!important}
+.top{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#062d55 0%,#07549a 57%,#0c6eaa 100%)!important;
+ border-bottom:5px solid transparent!important;border-image:linear-gradient(90deg,#e32636 0 24%,#ffc928 24% 49%,#1b9a70 49% 74%,#3b82c4 74% 100%) 1;
+ box-shadow:0 13px 30px rgba(5,45,85,.2)!important}
+.top:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+ background:radial-gradient(circle at 82% 15%,rgba(255,255,255,.16),transparent 19%),radial-gradient(circle at 91% 80%,rgba(255,201,40,.2),transparent 20%),linear-gradient(120deg,transparent 0 58%,rgba(255,255,255,.055) 58.2% 58.6%,transparent 58.8%)}
+.top:after{content:"";position:absolute;right:-68px;top:-130px;width:250px;height:250px;border:1px solid rgba(255,255,255,.22);border-radius:48% 52% 58% 42%;box-shadow:0 0 0 18px rgba(255,255,255,.045),0 0 0 38px rgba(255,201,40,.07);transform:rotate(25deg);pointer-events:none}
+.brand-lockup{position:relative;z-index:1;gap:13px}.brand-logo{background:linear-gradient(145deg,#fff,#fff0c2)!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important}
+.top h1{color:#fff!important;font-weight:850;letter-spacing:.15px}.top p{color:#eaf4ff!important;font-weight:550;letter-spacing:.15px}
+#langBtn{position:relative;z-index:2;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important}
+main{width:min(1180px,calc(100% - 28px));margin:22px auto 48px}
+.welcome{position:relative;isolation:isolate;overflow:hidden;color:#fff!important;background:linear-gradient(118deg,#073765 0%,#07549a 62%,#1678b5 100%)!important;
+ border:1px solid rgba(255,255,255,.3)!important;border-radius:23px!important;box-shadow:0 16px 34px rgba(7,63,112,.18)!important}
+.welcome:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e32636 0 25%,#ffc928 25% 50%,#15966d 50% 75%,#fff 75% 100%);z-index:0}
+.welcome:after{content:"";position:absolute;right:-55px;bottom:-140px;width:240px;height:240px;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.05),0 0 0 46px rgba(255,201,40,.06);z-index:0;pointer-events:none}
+.welcome>*{position:relative;z-index:1}.welcome h2{color:#fff!important;font-weight:850}.welcome p{color:#eaf4ff!important}
+.welcome .outline{background:#fff!important;color:var(--jt-blue)!important;border-color:#fff!important}
+.panel,.product,.order{border:1px solid var(--jt-line)!important;border-radius:18px!important;box-shadow:var(--jt-paint-shadow)!important;background:rgba(255,255,255,.97)}
+.panel h2,.panel h3,.page h3,.product h4{color:var(--jt-blue-deep)!important}
+.page>h2{color:var(--jt-blue-deep);font-weight:850;letter-spacing:-.3px}
+button,.tab{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.primary,.tab.active,.product button{background:linear-gradient(115deg,#07549a,#0b6eb0)!important;border:1px solid #07549a!important;color:#fff!important;box-shadow:0 6px 15px rgba(7,84,154,.16)}
+.primary:hover,.tab.active:hover,.product button:hover{filter:brightness(1.06);box-shadow:0 9px 20px rgba(7,84,154,.23)}
+.outline,.tab{border:1px solid #c9d7e6!important;color:var(--jt-blue)!important;background:#fff!important}
+input,textarea,select{border:1px solid #cbd8e5!important;border-radius:11px!important;background:#fff!important;color:var(--jt-ink)!important}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(255,201,40,.28)!important;border-color:var(--jt-blue)!important;box-shadow:0 0 0 2px rgba(7,84,154,.1)!important}
+label{color:#34465e!important}
+.shop-tools{background:linear-gradient(135deg,#fff 0%,#f6faff 100%)!important;border:1px solid #d8e3ef!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(7,55,101,.07)!important}
+.product{position:relative;overflow:hidden;min-height:100%;padding:15px!important;background:linear-gradient(180deg,#fff 0%,#fffefa 100%)!important}
+.product:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e32636,#ffc928,#15966d,#07549a);opacity:.9}
+.product:hover{transform:translateY(-4px);border-color:#a9c5df!important;box-shadow:0 16px 32px rgba(7,55,101,.15)!important}
+.product-image-wrap{background:linear-gradient(145deg,#f0f6fc,#fff8e8)!important;border:1px solid #e0e9f2!important;border-radius:15px!important}
+.product-image{mix-blend-mode:multiply}.product-category{display:inline-flex;width:max-content;max-width:100%;background:#fff2f0!important;color:#b42332!important;border:1px solid #ffd3d0!important;border-radius:999px!important;padding:4px 9px;font-size:.72rem;font-weight:800}
+.product-price{color:#07549a!important;font-weight:900!important}.product-image-placeholder{color:#8394a8!important}
+.stats>div{background:linear-gradient(145deg,#fff,#f7fbff)!important;border:1px solid #dce6f0!important;border-top:4px solid var(--jt-blue)!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(7,55,101,.08)!important}
+.stats>div:nth-child(3n+2){border-top-color:var(--jt-red)!important}.stats>div:nth-child(3n){border-top-color:var(--jt-yellow)!important}.stats strong{color:var(--jt-blue-deep)!important}
+.image-source-card,.premium-importer{border:1px solid #d8e4ef!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f4f9ff)!important;box-shadow:0 8px 20px rgba(7,55,101,.06)}
+.image-source-title{color:var(--jt-blue-deep)!important}.image-source-pill{background:#fff0ed!important;color:#b42332!important;border:1px solid #ffd0ca!important}
+.image-preview-frame{background:linear-gradient(145deg,#f2f8ff,#fff9e9)!important;border-color:#b9cde1!important;border-radius:15px!important}
+.owner-product-row{border:1px solid #dce6f0!important;background:linear-gradient(120deg,#fff,#f6faff)!important;border-radius:15px!important}
+.auth-card{border-color:#d6e3ef!important;box-shadow:var(--jt-paint-shadow)!important}.auth-mark{background:#fff1ee!important;color:var(--jt-red)!important}
+.signed-in{background:#effaf5!important;border:1px solid #ccebdc!important}
+footer{background:linear-gradient(90deg,#062d55,#07549a)!important;color:#eaf4ff!important;border-top:4px solid transparent;border-image:linear-gradient(90deg,#e32636 0 25%,#ffc928 25% 50%,#15966d 50% 75%,#fff 75%) 1}
+.hint{color:#697b91!important}
+@media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto 32px}.welcome{border-radius:19px!important}.panel{padding:15px!important}.product{padding:11px!important}.product-image-wrap{height:150px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+  </style>
 </head>
 <body class="customer-app">
   <header class="top">
-    <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Hardware • Online Store</p></div></div>
+    <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Colours • Hardware • Home Care</p></div></div>
     <button id="langBtn" class="outline" type="button">हिन्दी</button>
   </header>
   <nav class="tabs" aria-label="Main navigation">
@@ -369,6 +431,6 @@ footer{font-size:.82rem}
   <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
   
   
-<script src="jaiswal-traders-app.js?v=20261229-premium1"></script>
+<script src="jaiswal-traders-app.js?v=20261229-paintstudio2"></script>
 </body>
 </html>

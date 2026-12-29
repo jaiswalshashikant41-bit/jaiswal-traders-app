@@ -99,10 +99,100 @@ footer{font-size:.82rem}
 
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Premium Jaiswal Traders visual identity */
+    :root{--jt-ink:#17263f;--jt-blue:#142f50;--jt-blue2:#244d72;--jt-gold:#d6ad68;--jt-ivory:#f8f6f0;--jt-line:#e7e1d5;--jt-muted:#718096}
+    body{background:radial-gradient(ellipse at 8% 0%,#e8edf3 0,transparent 36%),radial-gradient(ellipse at 92% 12%,#f1e8d8 0,transparent 30%),linear-gradient(180deg,#f7f6f2,#eef2f6 62%,#f8f6f0)!important;color:var(--jt-ink)}
+    .top{background:linear-gradient(118deg,#0d2038 0%,#173b5c 55%,#315d78 100%)!important;border-bottom:1px solid #d6ad6870;box-shadow:0 14px 35px #0c22352b!important;position:relative;isolation:isolate}
+    .top:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff08 35.2%,transparent 35.5%),radial-gradient(circle at 85% 5%,#d6ad6826,transparent 26%);pointer-events:none;z-index:-1}
+    .brand-logo{background:linear-gradient(145deg,#fffdf7,#e9d6ae)!important;border:1px solid #e8d7b5!important;box-shadow:0 9px 25px #07182b55!important}
+    main,.page{position:relative}
+    .welcome{background:linear-gradient(120deg,#102943 0%,#1b496b 65%,#37677e 100%)!important;border:1px solid #d6ad6860!important;box-shadow:0 18px 38px #10294324!important}
+    .welcome:before{content:"";position:absolute;width:250px;height:250px;right:-90px;top:-145px;border:1px solid #e6c98b55;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06;pointer-events:none}
+    .panel,.product,.order,.stats>div{background:linear-gradient(155deg,#fffefa,#fff 68%)!important;border:1px solid #e7e1d5!important;box-shadow:0 9px 26px #182f4810!important;border-radius:19px!important}
+    .panel h2,.panel h3,.page h2,.page h3,.product h4{color:#183754}
+    .primary,.tab.active,.product button{background:linear-gradient(115deg,#153652,#285875)!important;border:1px solid #244d68!important;box-shadow:0 5px 13px #163b581c}
+    .outline{background:linear-gradient(180deg,#fffefa,#f6f2e9)!important;border:1px solid #d8c49d!important;color:#244765!important}
+    input,textarea,select{border-color:#d9dfe5!important;background:#fffefa!important;border-radius:12px!important}
+    input:focus,textarea:focus,select:focus{border-color:#b89557!important;box-shadow:0 0 0 3px #d6ad682b!important}
+    .stats>div{border-top:3px solid #c8a365!important}.stats strong{color:#183d5c!important}
+    .shop-tools{background:#fffefaeb!important;border-color:#e7e1d5!important;box-shadow:0 9px 24px #1b38500c!important}
+    .product-image-wrap{background:linear-gradient(145deg,#f5f3ed,#e9eef2)!important;border-color:#e8e2d7!important}
+    .product-price{color:#9a7135!important}
+    .premium-importer{padding:16px;border:1px solid #dfd2b8;border-radius:17px;background:linear-gradient(145deg,#fbf8f0,#f1f4f5);margin:17px 0}
+    .importer-heading{display:flex;gap:12px;align-items:center;margin-bottom:10px}.importer-heading h4{margin:0;color:#173a57}.importer-heading p{margin:3px 0 0}.importer-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;border-radius:13px;background:linear-gradient(145deg,#e9d6ae,#fff8e9);color:#775629;font-size:21px}
+    .image-source-card{border:1px solid #e1d7c4;border-radius:17px;padding:15px;background:linear-gradient(145deg,#fffefa,#f8f7f2);margin:16px 0}.image-source-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.68rem;font-weight:850;letter-spacing:1.1px;color:#36536c}.image-source-pill{font-size:.58rem;letter-spacing:.6px;color:#856b3e;background:#f2ead9;border:1px solid #e6d7b8;padding:5px 8px;border-radius:99px}.image-preview-frame{min-height:150px;margin:10px 0;border:1px dashed #cbb98f;border-radius:14px;background:linear-gradient(145deg,#f5f2e9,#edf2f5);display:grid;place-items:center;overflow:hidden}.image-preview{max-width:min(100%,300px);max-height:220px;object-fit:contain;border:0!important;border-radius:10px!important;background:transparent!important;margin:0!important}.image-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px;color:#77879a}.image-empty span{font-size:2rem;color:#b49a69}.image-empty strong{font-size:.9rem;color:#425a70}.image-empty small{font-size:.75rem}.image-clear-btn{margin-top:5px;background:transparent;border:0;color:#8a5d4c;padding:7px 0;font-size:.78rem}.image-clear-btn:hover{text-decoration:underline}.image-source-card button{margin:3px 0 7px}.image-action-row{display:flex;flex-wrap:wrap;gap:8px}.image-action-row button{flex:1 1 180px}.import-results{margin:8px 0}
+    footer{color:#718096}
+    @media(max-width:520px){.image-source-title{align-items:flex-start;flex-direction:column;gap:5px}.premium-importer,.image-source-card{padding:12px}.top{padding:18px 14px!important}}
+  </style>
+
+
+  <style>
+/* Jaiswal Traders Paint Studio — brand-inspired paint retail theme.
+   Inspired by the energetic red/white of Asian Paints and blue/yellow colour cues
+   commonly associated with Dulux; this is an independent Jaiswal Traders design. */
+:root{
+ --jt-ink:#18263d;--jt-blue:#07549a;--jt-blue-deep:#073765;--jt-red:#e32636;
+ --jt-yellow:#ffc928;--jt-orange:#f28c28;--jt-ivory:#fffdf8;--jt-bg:#f4f7fb;
+ --jt-line:#dce5ef;--jt-muted:#64748b;--jt-paint-shadow:0 12px 32px rgba(12,48,86,.10)
+}
+html{background:#f4f7fb;scroll-behavior:smooth}
+body{color:var(--jt-ink)!important;background:
+ radial-gradient(ellipse at 4% 8%,rgba(255,201,40,.13),transparent 25%),
+ radial-gradient(ellipse at 96% 18%,rgba(227,38,54,.08),transparent 24%),
+ linear-gradient(180deg,#f7faff 0%,#f3f6fa 54%,#fffdf8 100%)!important}
+.top{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#062d55 0%,#07549a 57%,#0c6eaa 100%)!important;
+ border-bottom:5px solid transparent!important;border-image:linear-gradient(90deg,#e32636 0 24%,#ffc928 24% 49%,#1b9a70 49% 74%,#3b82c4 74% 100%) 1;
+ box-shadow:0 13px 30px rgba(5,45,85,.2)!important}
+.top:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.8;
+ background:radial-gradient(circle at 82% 15%,rgba(255,255,255,.16),transparent 19%),radial-gradient(circle at 91% 80%,rgba(255,201,40,.2),transparent 20%),linear-gradient(120deg,transparent 0 58%,rgba(255,255,255,.055) 58.2% 58.6%,transparent 58.8%)}
+.top:after{content:"";position:absolute;right:-68px;top:-130px;width:250px;height:250px;border:1px solid rgba(255,255,255,.22);border-radius:48% 52% 58% 42%;box-shadow:0 0 0 18px rgba(255,255,255,.045),0 0 0 38px rgba(255,201,40,.07);transform:rotate(25deg);pointer-events:none}
+.brand-lockup{position:relative;z-index:1;gap:13px}.brand-logo{background:linear-gradient(145deg,#fff,#fff0c2)!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important}
+.top h1{color:#fff!important;font-weight:850;letter-spacing:.15px}.top p{color:#eaf4ff!important;font-weight:550;letter-spacing:.15px}
+#langBtn{position:relative;z-index:2;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important}
+main{width:min(1180px,calc(100% - 28px));margin:22px auto 48px}
+.welcome{position:relative;isolation:isolate;overflow:hidden;color:#fff!important;background:linear-gradient(118deg,#073765 0%,#07549a 62%,#1678b5 100%)!important;
+ border:1px solid rgba(255,255,255,.3)!important;border-radius:23px!important;box-shadow:0 16px 34px rgba(7,63,112,.18)!important}
+.welcome:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e32636 0 25%,#ffc928 25% 50%,#15966d 50% 75%,#fff 75% 100%);z-index:0}
+.welcome:after{content:"";position:absolute;right:-55px;bottom:-140px;width:240px;height:240px;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.05),0 0 0 46px rgba(255,201,40,.06);z-index:0;pointer-events:none}
+.welcome>*{position:relative;z-index:1}.welcome h2{color:#fff!important;font-weight:850}.welcome p{color:#eaf4ff!important}
+.welcome .outline{background:#fff!important;color:var(--jt-blue)!important;border-color:#fff!important}
+.panel,.product,.order{border:1px solid var(--jt-line)!important;border-radius:18px!important;box-shadow:var(--jt-paint-shadow)!important;background:rgba(255,255,255,.97)}
+.panel h2,.panel h3,.page h3,.product h4{color:var(--jt-blue-deep)!important}
+.page>h2{color:var(--jt-blue-deep);font-weight:850;letter-spacing:-.3px}
+button,.tab{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.primary,.tab.active,.product button{background:linear-gradient(115deg,#07549a,#0b6eb0)!important;border:1px solid #07549a!important;color:#fff!important;box-shadow:0 6px 15px rgba(7,84,154,.16)}
+.primary:hover,.tab.active:hover,.product button:hover{filter:brightness(1.06);box-shadow:0 9px 20px rgba(7,84,154,.23)}
+.outline,.tab{border:1px solid #c9d7e6!important;color:var(--jt-blue)!important;background:#fff!important}
+input,textarea,select{border:1px solid #cbd8e5!important;border-radius:11px!important;background:#fff!important;color:var(--jt-ink)!important}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(255,201,40,.28)!important;border-color:var(--jt-blue)!important;box-shadow:0 0 0 2px rgba(7,84,154,.1)!important}
+label{color:#34465e!important}
+.shop-tools{background:linear-gradient(135deg,#fff 0%,#f6faff 100%)!important;border:1px solid #d8e3ef!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(7,55,101,.07)!important}
+.product{position:relative;overflow:hidden;min-height:100%;padding:15px!important;background:linear-gradient(180deg,#fff 0%,#fffefa 100%)!important}
+.product:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e32636,#ffc928,#15966d,#07549a);opacity:.9}
+.product:hover{transform:translateY(-4px);border-color:#a9c5df!important;box-shadow:0 16px 32px rgba(7,55,101,.15)!important}
+.product-image-wrap{background:linear-gradient(145deg,#f0f6fc,#fff8e8)!important;border:1px solid #e0e9f2!important;border-radius:15px!important}
+.product-image{mix-blend-mode:multiply}.product-category{display:inline-flex;width:max-content;max-width:100%;background:#fff2f0!important;color:#b42332!important;border:1px solid #ffd3d0!important;border-radius:999px!important;padding:4px 9px;font-size:.72rem;font-weight:800}
+.product-price{color:#07549a!important;font-weight:900!important}.product-image-placeholder{color:#8394a8!important}
+.stats>div{background:linear-gradient(145deg,#fff,#f7fbff)!important;border:1px solid #dce6f0!important;border-top:4px solid var(--jt-blue)!important;border-radius:16px!important;box-shadow:0 8px 22px rgba(7,55,101,.08)!important}
+.stats>div:nth-child(3n+2){border-top-color:var(--jt-red)!important}.stats>div:nth-child(3n){border-top-color:var(--jt-yellow)!important}.stats strong{color:var(--jt-blue-deep)!important}
+.image-source-card,.premium-importer{border:1px solid #d8e4ef!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#f4f9ff)!important;box-shadow:0 8px 20px rgba(7,55,101,.06)}
+.image-source-title{color:var(--jt-blue-deep)!important}.image-source-pill{background:#fff0ed!important;color:#b42332!important;border:1px solid #ffd0ca!important}
+.image-preview-frame{background:linear-gradient(145deg,#f2f8ff,#fff9e9)!important;border-color:#b9cde1!important;border-radius:15px!important}
+.owner-product-row{border:1px solid #dce6f0!important;background:linear-gradient(120deg,#fff,#f6faff)!important;border-radius:15px!important}
+.auth-card{border-color:#d6e3ef!important;box-shadow:var(--jt-paint-shadow)!important}.auth-mark{background:#fff1ee!important;color:var(--jt-red)!important}
+.signed-in{background:#effaf5!important;border:1px solid #ccebdc!important}
+footer{background:linear-gradient(90deg,#062d55,#07549a)!important;color:#eaf4ff!important;border-top:4px solid transparent;border-image:linear-gradient(90deg,#e32636 0 25%,#ffc928 25% 50%,#15966d 50% 75%,#fff 75%) 1}
+.hint{color:#697b91!important}
+@media(max-width:760px){main{width:calc(100% - 20px);margin:14px auto 32px}.welcome{border-radius:19px!important}.panel{padding:15px!important}.product{padding:11px!important}.product-image-wrap{height:150px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+  </style>
 </head>
 <body class="customer-app">
   <header class="top">
-    <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Hardware • Online Store</p></div></div>
+    <div class="brand-lockup"><div class="brand-logo" aria-label="Jaiswal Traders logo"><img src="logo.svg" alt=""></div><div><h1>Jaiswal Traders</h1><p>Paints • Colours • Hardware • Home Care</p></div></div>
     <button id="langBtn" class="outline" type="button">हिन्दी</button>
   </header>
   <nav class="tabs" aria-label="Main navigation">
@@ -269,27 +359,32 @@ footer{font-size:.82rem}
     placeholder="e.g. Water-based interior wall emulsion"
   >
         </label>
-        <div class="importer-box">
-          <h4>Find product details online</h4>
-          <p class="hint">Search by product name or paste a product-page URL. Check the source and edit the details before saving.</p>
-          <label>Search product name
+        <div class="importer-box premium-importer">
+          <div class="importer-heading"><span class="importer-icon">✦</span><div><h4>Product discovery studio</h4><p class="hint">Find a product photo online, then add its direct image address below. Review every image before saving.</p></div></div>
+          <label>Search product or brand
             <input id="productSearchQuery" type="search" placeholder="e.g. Asian Paints Apex Shyne 20 L">
           </label>
-          <button id="productSearchBtn" class="outline" type="button">Search online</button>
+          <button id="productSearchBtn" class="outline" type="button">Find images on Google</button>
           <div id="productSearchResults" class="import-results" aria-live="polite"></div>
-          <label>Or paste product page URL
+          <label>Product page URL (optional)
             <input id="productImportUrl" type="url" inputmode="url" placeholder="https://manufacturer.com/product-page">
           </label>
-          <button id="productImportUrlBtn" class="outline" type="button">Read product page</button>
-          <p id="productImportMessage" class="hint" aria-live="polite"></p>
+          <button id="productImportUrlBtn" class="outline" type="button">Open product page</button>
+          <p id="productImportMessage" class="hint" aria-live="polite">Tip: on the product page, open the product photo in a new tab and copy its image address.</p>
         </div>
-        <label>Product photo URL
-          <input id="pImageUrl" type="url" inputmode="url" placeholder="https://.../product-photo.jpg">
-        </label>
-        <label>Or upload product photo (JPG, PNG or WebP; max 5 MB)
-          <input id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp">
-        </label>
-        <img id="productImagePreview" class="image-preview hidden" alt="Product photo preview">
+        <div class="image-source-card">
+          <div class="image-source-title"><span>PRODUCT PHOTOGRAPHY</span><span class="image-source-pill">PREMIUM CATALOGUE</span></div>
+          <label>Paste direct image URL
+            <input id="pImageUrl" type="url" inputmode="url" placeholder="https://website.com/images/product.webp">
+          </label>
+          <div class="image-action-row"><button id="previewProductImageBtn" class="outline" type="button">Preview online image</button><button id="importOnlineImageBtn" class="primary" type="button">Import online image to storage</button></div>
+          <label>Or choose a photo from your device (JPG, PNG or WebP · max 5 MB)
+            <input id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <div class="image-preview-frame"><img id="productImagePreview" class="image-preview hidden" alt="Product photo preview"><div id="productImageEmpty" class="image-empty"><span>▧</span><strong>Image preview</strong><small>Your product photo will appear here</small></div></div>
+          <button id="clearProductImageBtn" class="image-clear-btn" type="button">Remove selected image</button>
+          <p id="productImageMessage" class="hint" aria-live="polite">Online images must be publicly accessible. Import-to-storage works when the image host allows browser access; otherwise save its direct public URL.</p>
+        </div>
         <label>Price (₹) <input id="pPrice" type="number" min="0" step="0.01" placeholder="0"></label>
         <label>Purchase Price (₹)
   <input
@@ -369,6 +464,6 @@ footer{font-size:.82rem}
   <footer>Jaiswal Traders · Sindhora, Varanasi, Uttar Pradesh</footer>
   
   
-<script src="jaiswal-traders-app.js?v=20261229-premium1"></script>
+<script src="jaiswal-traders-app.js?v=20261229-paintstudio2"></script>
 </body>
 </html>

@@ -616,20 +616,95 @@ $("cart").addEventListener("click", e => {
   render();
 });
 
-// Product photo preview for the owner form.
+// Product image discovery, URL preview and local upload helpers.
+function setProductImageMessage(text, isError = false) {
+  const node = $("productImageMessage");
+  if (node) { node.textContent = text; node.classList.toggle("image-error", isError); }
+}
+function showProductImagePreview(src) {
+  const preview = $("productImagePreview");
+  const empty = $("productImageEmpty");
+  if (!preview) return;
+  preview.onload = () => { preview.classList.remove("hidden"); empty?.classList.add("hidden"); setProductImageMessage("Image preview loaded. Save the product to add it to your catalogue."); };
+  preview.onerror = () => { preview.classList.add("hidden"); empty?.classList.remove("hidden"); setProductImageMessage("This address did not return a viewable image. Use a direct public JPG, PNG or WebP image URL.", true); };
+  preview.src = src;
+}
 $("pImageFile")?.addEventListener("change", event => {
   const file = event.target.files?.[0];
-  const preview = $("productImagePreview");
-  if (!file || !preview) return;
+  if (!file) return;
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
     alert("Choose a JPG, PNG or WebP image under 5 MB."); event.target.value = ""; return;
   }
-  preview.src = URL.createObjectURL(file);
-  preview.classList.remove("hidden");
+  const url = URL.createObjectURL(file);
+  showProductImagePreview(url);
+  setProductImageMessage(`${file.name} selected · ${(file.size / 1024).toFixed(0)} KB. It will upload securely when you save the product.`);
 });
-$("pImageUrl")?.addEventListener("change", event => {
+$("pImageUrl")?.addEventListener("change", () => $("previewProductImageBtn")?.click());
+$("previewProductImageBtn")?.addEventListener("click", () => {
+  const raw = $("pImageUrl")?.value.trim();
+  if (!raw) return setProductImageMessage("Paste a direct image URL first.", true);
+  let url;
+  try { url = new URL(raw); } catch { return setProductImageMessage("Enter a valid image URL beginning with https://", true); }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return setProductImageMessage("Only HTTP or HTTPS image addresses are supported.", true);
+  showProductImagePreview(url.href);
+});
+$("importOnlineImageBtn")?.addEventListener("click", async () => {
+  if (!ownerLoggedIn) return alert("Please sign in with the owner account first.");
+  const raw = $("pImageUrl")?.value.trim();
+  if (!raw) return setProductImageMessage("Paste a direct image URL first.", true);
+  let url;
+  try { url = new URL(raw); } catch { return setProductImageMessage("Enter a valid image URL beginning with https://", true); }
+  if (url.protocol !== "https:") return setProductImageMessage("For secure storage import, use an HTTPS image URL.", true);
+  const button = $("importOnlineImageBtn");
+  if (button) { button.disabled = true; button.textContent = "Importing image…"; }
+  setProductImageMessage("Fetching the online image and checking its file type and size…");
+  try {
+    const response = await fetch(url.href, { mode: "cors", credentials: "omit" });
+    if (!response.ok) throw new Error(`Image host returned ${response.status}.`);
+    const blob = await response.blob();
+    const type = (blob.type || response.headers.get("content-type") || "").split(";")[0].toLowerCase();
+    if (!["image/jpeg", "image/png", "image/webp"].includes(type)) throw new Error("The URL did not return a JPG, PNG or WebP image.");
+    if (!blob.size || blob.size > 5 * 1024 * 1024) throw new Error("The image must be larger than 0 bytes and no more than 5 MB.");
+    const extension = type === "image/jpeg" ? "jpg" : type.split("/")[1];
+    const filePath = `online-${Date.now()}.${extension}`;
+    const upload = await db.storage.from("product-images").upload(filePath, blob, { upsert: false, contentType: type });
+    if (upload.error) throw new Error(upload.error.message);
+    const publicUrl = db.storage.from("product-images").getPublicUrl(filePath).data.publicUrl;
+    $("pImageUrl").value = publicUrl;
+    if ($("pImageFile")) $("pImageFile").value = "";
+    showProductImagePreview(publicUrl);
+    setProductImageMessage(`Online image imported to Supabase Storage · ${(blob.size / 1024).toFixed(0)} KB. Save the product to attach it to the catalogue.`);
+  } catch (error) {
+    setProductImageMessage(`${error.message || "Online image import failed."} Some image websites block browser imports (CORS). Try another direct image URL or save the public URL without importing.`, true);
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Import online image to storage"; }
+  }
+});
+$("clearProductImageBtn")?.addEventListener("click", () => {
+  if ($("pImageUrl")) $("pImageUrl").value = "";
+  if ($("pImageFile")) $("pImageFile").value = "";
   const preview = $("productImagePreview");
-  if (event.target.value.trim() && preview) { preview.src = event.target.value.trim(); preview.classList.remove("hidden"); }
+  if (preview) { preview.onload = null; preview.onerror = null; preview.removeAttribute("src"); preview.classList.add("hidden"); }
+  $("productImageEmpty")?.classList.remove("hidden");
+  setProductImageMessage("Image selection cleared.");
+});
+$("productSearchBtn")?.addEventListener("click", () => {
+  const query = $("productSearchQuery")?.value.trim() || [$("pBrand")?.value.trim(), $("pName")?.value.trim()].filter(Boolean).join(" ");
+  if (!query) return alert("Enter a product name or brand to search for images.");
+  const searchUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query + " product photo")}`;
+  window.open(searchUrl, "_blank", "noopener,noreferrer");
+  const results = $("productSearchResults");
+  if (results) results.innerHTML = `<p class="hint">Image search opened in a new tab. Choose a suitable product photo, open the image itself, then copy its image address into the Product Photography URL field. Check image-use permissions before publishing.</p>`;
+});
+$("productImportUrlBtn")?.addEventListener("click", () => {
+  const raw = $("productImportUrl")?.value.trim();
+  if (!raw) return alert("Paste a product page URL first.");
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error();
+    window.open(url.href, "_blank", "noopener,noreferrer");
+    $("productImportMessage").textContent = "Product page opened in a new tab. Copy the direct address of its product photo and paste it into Product Photography.";
+  } catch { $("productImportMessage").textContent = "Enter a valid HTTP or HTTPS product page URL."; }
 });
 
 // Save a new product
@@ -720,8 +795,10 @@ if (error) return message(error);
 
 $("pHsn").value = "";
 $("pImageFile").value = "";
-$("productImagePreview").src = "";
+$("productImagePreview").removeAttribute("src");
 $("productImagePreview").classList.add("hidden");
+$("productImageEmpty")?.classList.remove("hidden");
+setProductImageMessage("Online images must be publicly accessible and use a direct HTTPS image URL.");
 
 await loadProducts();
 

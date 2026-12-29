@@ -53,8 +53,12 @@ PRODUCT PHOTOS (UPDATED)
 1. In Supabase Dashboard > SQL Editor, run supabase-product-images.sql once.
    It adds products.image_url and creates the public-read product-images bucket.
    Owner-only upload/update/delete policies use profiles.id = auth.uid() and role='owner'.
-2. Open owner.html, sign in as the owner, and add a product. Paste a direct image URL
-   or choose a JPG/PNG/WebP image up to 5 MB. The preview appears before saving.
+2. Open owner.html, sign in as the owner, and add a product. Use “Find images on Google”
+   to discover a photo, open the image itself and copy its direct HTTPS image address into the
+   Product Photography URL field. Preview it, then choose “Import online image to storage”
+   to copy a CORS-accessible JPG/PNG/WebP (up to 5 MB) into the public product-images bucket.
+   If the image host blocks browser access, save its direct public URL instead. Use a source
+   you have permission to publish.
 3. Customer catalogue and owner product list both show the saved photo. A missing or
    inaccessible image will not break the product card; the card retains its layout.
 4. Re-deploy all files from this folder to the repository root. If the installed PWA

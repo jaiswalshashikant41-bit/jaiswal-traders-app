@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaiswal-traders-v5";
+const CACHE_NAME = "jaiswal-traders-v7-paintstudio";
 const APP_FILES = ["./","./index.html","./owner.html","./styles.css","./jaiswal-traders-app.js","./manifest.webmanifest","./logo.svg","./icon-192.png","./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
