@@ -208,7 +208,38 @@ function showOwner(yes) {
   }
   if (!ownerLoggedIn && logout) logout.remove();
 }
+// AWS Cognito authentication helpers
+function getCognitoUser(email) {
+  return new AmazonCognitoIdentity.CognitoUser({
+    Username: email,
+    Pool: cognitoPool
+  });
+}
 
+function getCognitoSession() {
+  return new Promise((resolve, reject) => {
+    const user = cognitoPool.getCurrentUser();
+
+    if (!user) {
+      resolve(null);
+      return;
+    }
+
+    user.getSession((error, session) => {
+      if (error || !session || !session.isValid()) {
+        resolve(null);
+        return;
+      }
+
+      resolve({ user, session });
+    });
+  });
+}
+
+function getCognitoGroups(session) {
+  const payload = session.getIdToken().payload;
+  return payload["cognito:groups"] || [];
+}
 async function refreshAuthState() {
   const { data, error } = await db.auth.getSession();
   if (error) return message(error);
