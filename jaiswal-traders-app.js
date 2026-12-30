@@ -322,52 +322,131 @@ async function refreshAuthState() {
   }
 }
 
+
+
+function authenticateCognito(email, password) {
+  return new Promise((resolve, reject) => {
+    const user = getCognitoUser(email);
+
+    const authDetails = new AmazonCognitoIdentity.AuthenticationDetails({
+      Username: email,
+      Password: password
+    });
+
+    user.authenticateUser(authDetails, {
+      onSuccess: session => resolve(session),
+      onFailure: error => reject(error),
+      newPasswordRequired: () => {
+        reject(new Error("A new password must be set for this account. Contact the shop administrator."));
+      }
+    });
+  });
+}
+
+function signOutCognito() {
+  const user = cognitoPool.getCurrentUser();
+  if (user) user.signOut();
+}
+
 $("customerAuthSubmit").onclick = async () => {
   const email = $("customerEmail").value.trim();
   const password = $("customerPassword").value;
   const fullName = $("authCustomerName").value.trim();
   const phone = $("authCustomerPhone").value.replace(/\D/g, "");
   const button = $("customerAuthSubmit");
-  if (!email || !password || password.length < 8) {
-    $("customerAuthMessage").textContent = "Enter a valid email and a password with at least 8 characters.";
+
+  if (!email || !email.includes("@") || !password || password.length < 8) {
+    $("customerAuthMessage").textContent =
+      "Enter a valid email and a password with at least 8 characters.";
     return;
   }
-  if (customerAuthMode === "signup" && (!fullName || !/^[6-9]\d{9}$/.test(phone))) {
-    $("customerAuthMessage").textContent = "Enter your name and a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.";
-    $("authCustomerPhone").focus();
+
+  if (customerAuthMode === "signup" &&
+      (!fullName || !/^[6-9]\d{9}$/.test(phone))) {
+    $("customerAuthMessage").textContent =
+      "Enter your name and a valid 10-digit Indian mobile number.";
     return;
   }
+
   button.disabled = true;
-  $("customerAuthMessage").textContent = customerAuthMode === "signup" ? "Creating account..." : "Signing in...";
+
   try {
     if (customerAuthMode === "signup") {
-      const { data, error } = await db.auth.signUp({
-        email, password,
-        options: { data: { full_name: fullName, phone } }
+      $("customerAuthMessage").textContent = "Creating account...";
+
+      const attributes = [
+        new AmazonCognitoIdentity.CognitoUserAttribute({
+          Name: "email",
+          Value: email
+        }),
+        new AmazonCognitoIdentity.CognitoUserAttribute({
+          Name: "name",
+          Value: fullName
+        }),
+        new AmazonCognitoIdentity.CognitoUserAttribute({
+          Name: "phone_number",
+          Value: "+91" + phone
+        })
+      ];
+
+      const result = await new Promise((resolve, reject) => {
+        cognitoPool.signUp(
+          email,
+          password,
+          attributes,
+          null,
+          (error, data) => {
+            if (error) reject(error);
+            else resolve(data);
+          }
+        );
       });
-      if (error) throw error;
-      if (data.user && data.session) {
-        $("customerAuthMessage").textContent = "Account created successfully.";
-        await refreshAuthState();
-      } else {
-        $("customerAuthMessage").textContent = "Account created. Please verify your email, then sign in.";
+
+      const code = prompt(
+        "Enter the verification code sent to your email:"
+      );
+
+      if (!code || !code.trim()) {
+        $("customerAuthMessage").textContent =
+          "Account created. Verify your email before signing in.";
+        return;
       }
+
+      await new Promise((resolve, reject) => {
+        result.user.confirmRegistration(
+          code.trim(),
+          true,
+          (error, data) => {
+            if (error) reject(error);
+            else resolve(data);
+          }
+        );
+      });
+
+      $("customerAuthMessage").textContent =
+        "Email verified. Signing in...";
+
     } else {
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      $("customerAuthMessage").textContent = "Signed in successfully.";
-      await refreshAuthState();
+      $("customerAuthMessage").textContent = "Signing in...";
     }
+
+    await authenticateCognito(email, password);
+
+    $("customerAuthMessage").textContent =
+      "Signed in successfully.";
+
+    await refreshAuthState();
+
   } catch (error) {
-    $("customerAuthMessage").textContent = error.message || "Authentication failed.";
+    $("customerAuthMessage").textContent =
+      error.message || "Authentication failed.";
   } finally {
     button.disabled = false;
   }
 };
 
 $("customerLogout").onclick = async () => {
-  const { error } = await db.auth.signOut();
-  if (error) return message(error);
+  signOutCognito();
   currentUser = null;
   currentRole = null;
   await refreshAuthState();
@@ -376,37 +455,52 @@ $("customerLogout").onclick = async () => {
 async function login() {
   const email = $("ownerEmail").value.trim();
   const password = $("ownerPassword").value;
+
   if (!email || !password) {
-    $("loginMessage").textContent = "Enter your owner email and password.";
+    $("loginMessage").textContent =
+      "Enter your owner email and password.";
     return;
   }
+
   $("ownerLogin").disabled = true;
-  $("loginMessage").textContent = "Verifying owner account...";
+  $("loginMessage").textContent =
+    "Verifying owner account...";
+
   try {
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    const { data: userData } = await db.auth.getUser();
-    const { data: profile, error: profileError } = await db
-      .from("profiles").select("role").eq("id", userData.user.id).maybeSingle();
-    if (profileError) throw profileError;
-    if (profile?.role !== "owner") {
-      await db.auth.signOut();
-      throw new Error("This account does not have owner access. Use the customer sign-in instead.");
+    const session = await authenticateCognito(email, password);
+    const groups =
+      session.getIdToken().payload["cognito:groups"] || [];
+
+    if (!groups.includes("Owners")) {
+      signOutCognito();
+      currentUser = null;
+      currentRole = null;
+      throw new Error(
+        "This account does not have owner access. Use customer sign-in."
+      );
     }
-    // The role was just verified from Supabase. Reveal the owner app immediately;
-    // refreshAuthState then reloads the session/profile and owner data.
-    currentUser = userData.user;
-    currentRole = "owner";
-    showOwner(true);
-    $("loginMessage").textContent = "Owner access verified. Loading dashboard...";
+
+    currentUser = null;
+    currentRole = null;
+
+    $("loginMessage").textContent =
+      "Owner access verified. Loading dashboard...";
+
     await refreshAuthState();
+
   } catch (error) {
+    signOutCognito();
+    currentUser = null;
+    currentRole = null;
     showOwner(false);
-    $("loginMessage").textContent = error.message || "Could not sign in.";
+
+    $("loginMessage").textContent =
+      error.message || "Could not sign in.";
   } finally {
     $("ownerLogin").disabled = false;
   }
 }
+
 $("ownerLogin").onclick = login;
 
 async function loadProducts() {
