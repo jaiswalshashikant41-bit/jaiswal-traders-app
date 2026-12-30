@@ -307,7 +307,7 @@ async function refreshAuthState() {
     if (isOwner) {
       $("loginMessage").textContent = "Owner access verified.";
       await loadProducts();
-      await loadOrders();
+      
       await loadHsn();
     } else {
       await loadProducts();
