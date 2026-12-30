@@ -326,6 +326,7 @@ async function refreshAuthState() {
 
 
 
+
 function authenticateCognito(email, password) {
   return new Promise((resolve, reject) => {
     const user = getCognitoUser(email);
@@ -340,9 +341,9 @@ function authenticateCognito(email, password) {
 
       onFailure: error => reject(error),
 
-      newPasswordRequired: () => {
+      newPasswordRequired: (userAttributes, requiredAttributes) => {
         const newPassword = window.prompt(
-          "Your temporary password must be changed. Enter your new permanent password:"
+          "Enter your new permanent password:"
         );
 
         if (!newPassword) {
@@ -355,13 +356,28 @@ function authenticateCognito(email, password) {
         );
 
         if (newPassword !== confirmPassword) {
-          reject(new Error("Passwords do not match. Please try again."));
+          reject(new Error("Passwords do not match."));
           return;
         }
 
+        const attributeData = {};
+
+        (requiredAttributes || []).forEach(attribute => {
+          const value = window.prompt(
+            "Enter your " + attribute.replace("_", " ") + ":"
+          );
+
+          if (!value) {
+            reject(new Error(attribute + " is required."));
+            return;
+          }
+
+          attributeData[attribute] = value;
+        });
+
         user.completeNewPasswordChallenge(
           newPassword,
-          {},
+          attributeData,
           {
             onSuccess: session => resolve(session),
             onFailure: error => reject(error)
@@ -371,6 +387,7 @@ function authenticateCognito(email, password) {
     });
   });
 }
+
 
 
 function signOutCognito() {
