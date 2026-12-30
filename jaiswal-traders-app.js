@@ -325,6 +325,7 @@ async function refreshAuthState() {
 
 
 
+
 function authenticateCognito(email, password) {
   return new Promise((resolve, reject) => {
     const user = getCognitoUser(email);
@@ -336,13 +337,41 @@ function authenticateCognito(email, password) {
 
     user.authenticateUser(authDetails, {
       onSuccess: session => resolve(session),
+
       onFailure: error => reject(error),
+
       newPasswordRequired: () => {
-        reject(new Error("A new password must be set for this account. Contact the shop administrator."));
+        const newPassword = window.prompt(
+          "Your temporary password must be changed. Enter your new permanent password:"
+        );
+
+        if (!newPassword) {
+          reject(new Error("Password change cancelled."));
+          return;
+        }
+
+        const confirmPassword = window.prompt(
+          "Confirm your new permanent password:"
+        );
+
+        if (newPassword !== confirmPassword) {
+          reject(new Error("Passwords do not match. Please try again."));
+          return;
+        }
+
+        user.completeNewPasswordChallenge(
+          newPassword,
+          {},
+          {
+            onSuccess: session => resolve(session),
+            onFailure: error => reject(error)
+          }
+        );
       }
     });
   });
 }
+
 
 function signOutCognito() {
   const user = cognitoPool.getCurrentUser();
