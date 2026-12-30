@@ -539,4 +539,4 @@ body.owner-app .customer-nav{display:none!important}
 body.customer-app .owner-nav{display:none!important}
 @keyframes workspaceIn{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(max-width:650px){.workspace-nav{top:0;padding:9px 10px;gap:7px}.workspace-tab{padding:10px 12px;font-size:.84rem}.workspace-title{margin-top:8px}}
-body.customer-app nav.tabs{display:none!important}
+
