@@ -528,7 +528,7 @@ async function loadProducts() {
 
   } catch (error) {
     console.error("AWS product loading error:", error);
-    message(error);
+    alert("Product loading error: " + String(error));
   }
 }
 
