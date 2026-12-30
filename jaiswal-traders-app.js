@@ -939,9 +939,12 @@ $("productImportUrlBtn")?.addEventListener("click", () => {
 
 // Save a new product
 
-// Save a new product with HSN and GST
+
+// Save a new product to AWS
 $("addProduct").onclick = async () => {
-  if (!ownerLoggedIn) return alert("Please login first.");
+  if (!ownerLoggedIn) {
+    return alert("Please login first.");
+  }
 
   const name = $("pName").value.trim();
   const brand = $("pBrand").value.trim();
@@ -950,11 +953,23 @@ $("addProduct").onclick = async () => {
   const stock = Number($("pStock").value);
   const hsnId = $("pHsn").value;
 
-  if (!name || $("pPrice").value === "" ||
-      $("pStock").value === "" ||
-      !Number.isFinite(price) || price < 0 ||
-      !Number.isFinite(stock) || stock < 0) {
+  if (
+    !name ||
+    $("pPrice").value === "" ||
+    $("pStock").value === "" ||
+    !Number.isFinite(price) || price < 0 ||
+    !Number.isFinite(stock) || stock < 0
+  ) {
     alert("Enter a product name, valid price and stock.");
+    return;
+  }
+
+  const purchasePrice = $("pPurchasePrice").value === ""
+    ? 0
+    : Number($("pPurchasePrice").value);
+
+  if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
+    alert("Enter a valid purchase price.");
     return;
   }
 
@@ -970,70 +985,92 @@ $("addProduct").onclick = async () => {
       .single();
 
     if (result.error) return message(result.error);
-
     hsnData = result.data;
   }
 
-  const purchasePrice = $("pPurchasePrice").value === ""
-    ? 0
-    : Number($("pPurchasePrice").value);
+  const imageUrl = $("pImageUrl").value.trim();
 
-  if (!Number.isFinite(purchasePrice) || purchasePrice < 0) {
-    alert("Enter a valid non-negative purchase price.");
+  const imageFile = $("pImageFile").files?.[0];
+
+  if (imageFile) {
+    alert(
+      "Device photo uploads are not yet connected to AWS S3. Please use a direct public image URL for now."
+    );
     return;
   }
 
-let imageUrl = $("pImageUrl").value.trim();
-  const imageFile = $("pImageFile").files?.[0];
-  if (imageFile) {
-    if (!/^image\/(jpeg|png|webp)$/.test(imageFile.type) || imageFile.size > 5 * 1024 * 1024) {
-      alert("Choose a JPG, PNG or WebP image under 5 MB."); return;
+  const button = $("addProduct");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const auth = await getCognitoSession();
+
+    if (!auth) {
+      throw new Error("Please sign in again as owner.");
     }
-    const safeName = imageFile.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
-    const filePath = `${Date.now()}-${safeName}`;
-    const upload = await db.storage.from("product-images").upload(filePath, imageFile, { upsert: true, contentType: imageFile.type });
-    if (upload.error) return alert(`Photo upload failed: ${upload.error.message}. Check that the public product-images storage bucket exists.`);
-    imageUrl = db.storage.from("product-images").getPublicUrl(filePath).data.publicUrl;
+
+    const token = auth.session.getIdToken().getJwtToken();
+
+    const response = await fetch(
+      "https://um9yeqkxp8.execute-api.ap-south-1.amazonaws.com/products",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          name,
+          brand,
+          description,
+          image_url: imageUrl || null,
+          price,
+          stock,
+          active: true,
+          hsn: hsnData?.hsn_code || null,
+          gst: hsnData?.gst_rate ?? 0
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.message || result.error || "AWS could not save the product."
+      );
+    }
+
+    [
+      "pName",
+      "pBrand",
+      "pDescription",
+      "pImageUrl",
+      "pPrice",
+      "pPurchasePrice",
+      "pStock"
+    ].forEach(id => $(id).value = "");
+
+    $("pHsn").value = "";
+    $("pImageFile").value = "";
+    $("productImagePreview").removeAttribute("src");
+    $("productImagePreview").classList.add("hidden");
+    $("productImageEmpty")?.classList.remove("hidden");
+
+    await loadProducts();
+
+    alert("Product saved successfully to AWS.");
+
+  } catch (error) {
+    console.error("AWS product save error:", error);
+    alert(error.message || "Could not save product.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save product";
   }
-
-const { error } = await db.from("products").insert({
-  name,
-  brand,
-  description,
-  image_url: imageUrl || null,
-  price,
-  purchase_price: purchasePrice,
-  stock,
-  active: true,
-  hsn_master_id: hsnData?.id || null,
-  hsn_code: hsnData?.hsn_code || null,
-  gst_rate: hsnData?.gst_rate ?? null,
-  hsn_verified: !!hsnData
-});
-
-if (error) return message(error);
-
-[
-  "pName",
-  "pBrand",
-  "pDescription",
-  "pImageUrl",
-  "pPrice",
-  "pPurchasePrice",
-  "pStock"
-].forEach(id => $(id).value = "");
-
-$("pHsn").value = "";
-$("pImageFile").value = "";
-$("productImagePreview").removeAttribute("src");
-$("productImagePreview").classList.add("hidden");
-$("productImageEmpty")?.classList.remove("hidden");
-setProductImageMessage("Online images must be publicly accessible and use a direct HTTPS image URL.");
-
-await loadProducts();
-
-alert("Product saved successfully.");
 };
+
 
 // Delete product
 $("ownerProducts").addEventListener("click", async e => {
