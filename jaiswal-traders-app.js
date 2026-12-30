@@ -240,63 +240,85 @@ function getCognitoGroups(session) {
   const payload = session.getIdToken().payload;
   return payload["cognito:groups"] || [];
 }
+
+
 async function refreshAuthState() {
-  const { data, error } = await db.auth.getSession();
-  if (error) return message(error);
-  currentUser = data.session?.user || null;
-  currentRole = null;
+  try {
+    const auth = await getCognitoSession();
+    currentUser = null;
+    currentRole = null;
 
-  if (currentUser) {
-    const { data: profile, error: profileError } = await db
-      .from("profiles").select("role, full_name, phone").eq("id", currentUser.id).maybeSingle();
-    if (profileError) {
-      showOwner(false);
-      $("loginMessage").textContent = "Account profile could not be checked: " + profileError.message;
-      return;
-    }
-    if (!profile) {
-      showOwner(false);
-      $("loginMessage").textContent = "Your account profile is not ready. Please contact the shop administrator.";
-      return;
-    }
-    currentRole = profile.role || "customer";
-    // Only customer accounts may populate the customer order form.
-    // Owner profile details must never appear as a customer's delivery name/phone.
-    if (currentRole === "customer") {
-      const displayName = profile?.full_name || currentUser.user_metadata?.full_name || "";
-      const displayPhone = profile?.phone || currentUser.user_metadata?.phone || "";
-      if (displayName && !$("custName").value) $("custName").value = displayName;
-      if (displayPhone && !$("custPhone").value) $("custPhone").value = displayPhone;
-    } else if (currentRole === "owner") {
-      $("custName").value = "";
-      $("custPhone").value = "";
-    }
-  }
+    if (auth) {
+      const payload = auth.session.getIdToken().payload;
+      const groups = getCognitoGroups(auth.session);
 
-  const isOwner = !!currentUser && currentRole === "owner";
-  showOwner(isOwner);
-  $("customerAuthFields").classList.toggle("hidden", !!currentUser);
-  $("customerAuthSubmit").classList.toggle("hidden", !!currentUser);
-  $("customerAuthSwitch").classList.toggle("hidden", !!currentUser);
-  $("customerSignedIn").classList.toggle("hidden", !currentUser || isOwner);
-  $("customerAuthIntro").classList.toggle("hidden", !!currentUser);
-  if (currentUser && !isOwner) {
-    $("customerSignedInText").textContent = "Signed in as " + (currentUser.email || "customer");
-    $("customerAuthTitle").textContent = "Your account";
-    customerWorkspace.nav.classList.remove("hidden");
-    activateWorkspacePage(customerWorkspace,"customer-shop");
-  } else if (!currentUser) {
-    customerWorkspace.nav.classList.add("hidden");
-    activateWorkspacePage(customerWorkspace,"customer-auth-page");
-    setCustomerAuthMode(customerAuthMode);
-  }
-  if (isOwner) {
-    $("loginMessage").textContent = "Owner access verified.";
-    await loadProducts();
-    await loadOrders();
-    await loadHsn();
-  } else {
-    await loadProducts();
+      currentUser = {
+        id: payload.sub,
+        email: payload.email || payload.phone_number || "",
+        user_metadata: {
+          full_name: payload.name || "",
+          phone: payload.phone_number || ""
+        }
+      };
+
+      currentRole = groups.includes("Owners") ? "owner" : "customer";
+
+      if (currentRole === "customer") {
+        const displayName = currentUser.user_metadata.full_name;
+        const displayPhone = currentUser.user_metadata.phone;
+
+        if (displayName && !$("custName").value) {
+          $("custName").value = displayName;
+        }
+
+        if (displayPhone && !$("custPhone").value) {
+          $("custPhone").value = displayPhone;
+        }
+      } else {
+        $("custName").value = "";
+        $("custPhone").value = "";
+      }
+    }
+
+    const isOwner = !!currentUser && currentRole === "owner";
+
+    showOwner(isOwner);
+    $("customerAuthFields").classList.toggle("hidden", !!currentUser);
+    $("customerAuthSubmit").classList.toggle("hidden", !!currentUser);
+    $("customerAuthSwitch").classList.toggle("hidden", !!currentUser);
+    $("customerSignedIn").classList.toggle("hidden", !currentUser || isOwner);
+    $("customerAuthIntro").classList.toggle("hidden", !!currentUser);
+
+    if (currentUser && !isOwner) {
+      $("customerSignedInText").textContent =
+        "Signed in as " + (currentUser.email || "customer");
+
+      $("customerAuthTitle").textContent = "Your account";
+      customerWorkspace.nav.classList.remove("hidden");
+      activateWorkspacePage(customerWorkspace, "customer-shop");
+
+    } else if (!currentUser) {
+      customerWorkspace.nav.classList.add("hidden");
+      activateWorkspacePage(customerWorkspace, "customer-auth-page");
+      setCustomerAuthMode(customerAuthMode);
+    }
+
+    if (isOwner) {
+      $("loginMessage").textContent = "Owner access verified.";
+      await loadProducts();
+      await loadOrders();
+      await loadHsn();
+    } else {
+      await loadProducts();
+    }
+
+  } catch (error) {
+    console.error("Cognito authentication error:", error);
+    currentUser = null;
+    currentRole = null;
+    showOwner(false);
+    $("loginMessage").textContent =
+      "Could not verify your AWS login. Please sign in again.";
   }
 }
 
