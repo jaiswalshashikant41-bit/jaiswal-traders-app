@@ -4,7 +4,7 @@ const SUPABASE_KEY = "sb_publishable_0jLUEBSD0l3REewabiiX-w_zbD5i3j4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // AWS Cognito configuration
 const COGNITO_POOL_ID = "ap-south-1_mVQtTvgMo";
-const COGNITO_CLIENT_ID = "420g9tlo5mh8i2tv5krseg1gog";
+const COGNITO_CLIENT_ID = "35angb2nirpljlhabmsdkovimg";
 
 const cognitoPool = new AmazonCognitoIdentity.CognitoUserPool({
   UserPoolId: COGNITO_POOL_ID,
