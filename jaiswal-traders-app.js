@@ -1916,12 +1916,7 @@ document.querySelectorAll(".tab").forEach(b => {
   });
 });
 
-// Restore the signed-in user and refresh UI whenever Supabase auth changes.
-db.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
-    setTimeout(() => refreshAuthState(), 0);
-  }
-});
+// Restore the signed-in Cognito user when the app starts.
 
 async function startApp() {
   await refreshAuthState();
