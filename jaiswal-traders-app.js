@@ -524,7 +524,7 @@ $("customerLogout").onclick = async () => {
 };
 
 async function login() {
-  const email = $("ownerEmail").value.trim();
+  const email = "+917521071852";
   const password = $("ownerPassword").value;
 
   if (!email || !password) {
