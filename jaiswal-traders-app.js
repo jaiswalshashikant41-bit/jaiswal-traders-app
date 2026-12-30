@@ -360,8 +360,32 @@ function authenticateCognito(email, password) {
           return;
         }
 
-        const attributeData = {};
+        
+const attributeData = {};
 
+const ownerName = window.prompt("Enter the Owner's full name:");
+
+if (!ownerName || !ownerName.trim()) {
+  reject(new Error("Owner name is required."));
+  return;
+}
+
+attributeData.name = ownerName.trim();
+
+(requiredAttributes || []).forEach(attribute => {
+  if (attribute === "name") return;
+
+  const value = window.prompt(
+    "Enter your " + attribute.replace("_", " ") + ":"
+  );
+
+  if (!value || !value.trim()) {
+    reject(new Error(attribute + " is required."));
+    return;
+  }
+
+  attributeData[attribute] = value.trim();
+});
         (requiredAttributes || []).forEach(attribute => {
           const value = window.prompt(
             "Enter your " + attribute.replace("_", " ") + ":"
