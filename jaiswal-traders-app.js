@@ -504,23 +504,34 @@ async function login() {
 
 $("ownerLogin").onclick = login;
 
+
 async function loadProducts() {
-  const productColumns = ownerLoggedIn
-    ? "*"
-    : "id, name, brand, description, price, stock, active, hsn_code, gst_rate, hsn_verified, image_url";
+  try {
+    const response = await fetch(
+      "https://um9yeqkxp8.execute-api.ap-south-1.amazonaws.com/products"
+    );
 
-  const { data, error } = await db
-    .from("products")
-    .select(productColumns)
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+    if (!response.ok) {
+      throw new Error("Could not load products from AWS.");
+    }
 
-  if (error) return message(error);
+    const result = await response.json();
 
-  products = data || [];
-  refreshCategoryOptions();
-  render();
+    products = (result.products || [])
+      .filter(product => product.active !== false)
+      .sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      );
+
+    refreshCategoryOptions();
+    render();
+
+  } catch (error) {
+    console.error("AWS product loading error:", error);
+    message(error.message || "Unable to load products.");
+  }
 }
+
 
 async function loadOrders() {
   if (!ownerLoggedIn) return;
