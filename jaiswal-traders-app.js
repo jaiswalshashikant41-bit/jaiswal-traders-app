@@ -201,10 +201,11 @@ function showOwner(yes) {
     logout.textContent = "Sign out";
     ownerSection.insertBefore(logout, gate.nextSibling);
     logout.onclick = async () => {
-      const { error } = await db.auth.signOut();
-      if (error) return message(error);
-      await refreshAuthState();
-    };
+  signOutCognito();
+  currentUser = null;
+  currentRole = null;
+  await refreshAuthState();
+};
   }
   if (!ownerLoggedIn && logout) logout.remove();
 }
